@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import {
@@ -10,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { ShoppingCart, User, Package, LogOut, Search, Menu } from 'lucide-react';
+import { ShoppingCart, User, Package, LogOut, Search, Heart, RotateCcw } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
