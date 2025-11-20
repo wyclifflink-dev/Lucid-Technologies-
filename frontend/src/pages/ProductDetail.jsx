@@ -15,7 +15,9 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const [quantity, setQuantity] = useState(1);
+  const [inWishlist, setInWishlist] = useState(false);
 
   const product = mockProducts.find((p) => p.id === id);
 
