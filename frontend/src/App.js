@@ -1,6 +1,6 @@
 import React from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { Toaster } from "./components/ui/toaster";
@@ -19,13 +19,26 @@ import BusinessRegister from "./pages/BusinessRegister";
 import BusinessDashboard from "./pages/BusinessDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 
+// Layout wrapper to conditionally show Navbar
+const AppLayout = ({ children }) => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  return (
+    <div className="App">
+      {!isAdminRoute && <Navbar />}
+      {children}
+      <Toaster />
+    </div>
+  );
+};
+
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          <div className="App">
-            <Navbar />
+          <AppLayout>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/products" element={<Products />} />
@@ -39,8 +52,7 @@ function App() {
               <Route path="/business/dashboard" element={<BusinessDashboard />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
             </Routes>
-            <Toaster />
-          </div>
+          </AppLayout>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
