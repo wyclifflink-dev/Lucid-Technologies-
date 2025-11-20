@@ -3,6 +3,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
+import { WishlistProvider } from "./context/WishlistContext";
 import { Toaster } from "./components/ui/toaster";
 
 // Import pages
@@ -13,6 +14,8 @@ import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
+import Wishlist from "./pages/Wishlist";
+import Returns from "./pages/Returns";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import BusinessRegister from "./pages/BusinessRegister";
