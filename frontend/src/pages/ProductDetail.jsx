@@ -21,6 +21,12 @@ const ProductDetail = () => {
 
   const product = mockProducts.find((p) => p.id === id);
 
+  React.useEffect(() => {
+    if (product) {
+      setInWishlist(isInWishlist(product.id));
+    }
+  }, [product, isInWishlist]);
+
   if (!product) {
     return (
       <div className="min-h-screen flex items-center justify-center">
