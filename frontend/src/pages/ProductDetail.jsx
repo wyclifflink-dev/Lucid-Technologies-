@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { mockProducts } from '../mock';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { toast } from '../hooks/use-toast';
-import { ShoppingCart, Package, Star, Minus, Plus } from 'lucide-react';
+import { ShoppingCart, Package, Star, Minus, Plus, Heart } from 'lucide-react';
 
 const ProductDetail = () => {
   const { id } = useParams();
