@@ -58,6 +58,34 @@ const ProductDetail = () => {
     });
   };
 
+  const handleToggleWishlist = () => {
+    if (!user || user.role !== 'customer') {
+      toast({
+        title: 'Please login',
+        description: 'You need to login as a customer to save items',
+        variant: 'destructive'
+      });
+      navigate('/login');
+      return;
+    }
+
+    if (inWishlist) {
+      removeFromWishlist(product.id);
+      setInWishlist(false);
+      toast({
+        title: 'Removed from wishlist',
+        description: `${product.name} removed from your wishlist`
+      });
+    } else {
+      addToWishlist(product);
+      setInWishlist(true);
+      toast({
+        title: 'Added to wishlist',
+        description: `${product.name} saved to your wishlist`
+      });
+    }
+  };
+
   const incrementQuantity = () => {
     if (quantity < product.stock) {
       setQuantity(quantity + 1);
