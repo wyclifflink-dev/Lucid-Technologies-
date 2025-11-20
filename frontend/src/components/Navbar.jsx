@@ -16,6 +16,7 @@ import { ShoppingCart, User, Package, LogOut, Search, Heart, RotateCcw } from 'l
 const Navbar = () => {
   const { user, logout } = useAuth();
   const { getCartCount } = useCart();
+  const { wishlist } = useWishlist();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
