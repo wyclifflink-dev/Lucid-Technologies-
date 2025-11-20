@@ -120,10 +120,20 @@ const Navbar = () => {
                       Dashboard
                     </DropdownMenuItem>
                     {user.role === 'customer' && (
-                      <DropdownMenuItem onClick={() => navigate('/orders')}>
-                        <Package className="h-4 w-4 mr-2" />
-                        My Orders
-                      </DropdownMenuItem>
+                      <>
+                        <DropdownMenuItem onClick={() => navigate('/orders')}>
+                          <Package className="h-4 w-4 mr-2" />
+                          My Orders
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate('/wishlist')}>
+                          <Heart className="h-4 w-4 mr-2" />
+                          Wishlist
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate('/returns')}>
+                          <RotateCcw className="h-4 w-4 mr-2" />
+                          Returns
+                        </DropdownMenuItem>
+                      </>
                     )}
                     <DropdownMenuItem onClick={handleLogout}>
                       <LogOut className="h-4 w-4 mr-2" />
