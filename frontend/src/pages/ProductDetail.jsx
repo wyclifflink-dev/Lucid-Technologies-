@@ -204,15 +204,25 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* Add to Cart Button */}
-              <Button
-                onClick={handleAddToCart}
-                disabled={product.stock === 0}
-                className="w-full bg-orange-600 hover:bg-orange-700 text-lg py-6"
-              >
-                <ShoppingCart className="mr-2 h-5 w-5" />
-                {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-              </Button>
+              {/* Action Buttons */}
+              <div className="flex gap-4">
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={product.stock === 0}
+                  className="flex-1 bg-orange-600 hover:bg-orange-700 text-lg py-6"
+                >
+                  <ShoppingCart className="mr-2 h-5 w-5" />
+                  {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                </Button>
+                
+                <Button
+                  onClick={handleToggleWishlist}
+                  variant={inWishlist ? 'default' : 'outline'}
+                  className={`px-6 py-6 ${inWishlist ? 'bg-red-600 hover:bg-red-700 text-white' : 'border-red-600 text-red-600 hover:bg-red-50'}`}
+                >
+                  <Heart className={`h-5 w-5 ${inWishlist ? 'fill-white' : ''}`} />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
