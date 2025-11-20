@@ -1,0 +1,354 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { Button } from '../components/ui/button';
+import { Card, CardContent } from '../components/ui/card';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
+import { toast } from '../hooks/use-toast';
+import { shippingPriorities, paymentMethods } from '../mock';
+import { CreditCard, Smartphone, Building } from 'lucide-react';
+
+const Checkout = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { cart, getCartTotal, clearCart } = useCart();
+  const [formData, setFormData] = useState({
+    fullName: user?.name || '',
+    email: user?.email || '',
+    phone: '',
+    address: '',
+    city: '',
+    postalCode: '',
+    shippingPriority: 'overnight',
+    paymentMethod: 'mpesa',
+    mpesaPhone: '',
+    notes: ''
+  });
+
+  React.useEffect(() => {
+    if (!user || user.role !== 'customer') {
+      navigate('/login');
+    }
+    if (cart.length === 0) {
+      navigate('/cart');
+    }
+  }, [user, cart, navigate]);
+
+  const calculateShippingFee = () => {
+    const priority = shippingPriorities.find(p => p.value === formData.shippingPriority);
+    const subtotal = getCartTotal();
+    
+    // Free shipping for orders over 50,000 KSh
+    if (subtotal >= 50000) {
+      return 0;
+    }
+    
+    return priority?.baseFee || 500;
+  };
+
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // Validation
+    if (!formData.fullName || !formData.email || !formData.phone || !formData.address || !formData.city) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    if (formData.paymentMethod === 'mpesa' && !formData.mpesaPhone) {
+      toast({
+        title: 'M-Pesa Number Required',
+        description: 'Please enter your M-Pesa phone number',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Mock order creation
+    const orderId = 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    
+    // Store order in localStorage (mock)
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    const newOrder = {
+      id: orderId,
+      items: cart,
+      subtotal: getCartTotal(),
+      shippingFee: calculateShippingFee(),
+      total: getCartTotal() + calculateShippingFee(),
+      shippingAddress: `${formData.address}, ${formData.city}`,
+      shippingPriority: formData.shippingPriority,
+      paymentMethod: formData.paymentMethod,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      customerInfo: {
+        name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone
+      }
+    };
+    orders.push(newOrder);
+    localStorage.setItem('orders', JSON.stringify(orders));
+
+    clearCart();
+    toast({
+      title: 'Order Placed Successfully!',
+      description: `Your order ${orderId} has been placed`
+    });
+    
+    navigate('/orders');
+  };
+
+  const subtotal = getCartTotal();
+  const shippingFee = calculateShippingFee();
+  const total = subtotal + shippingFee;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+
+        <form onSubmit={handleSubmit}>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Checkout Form */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Contact Information */}
+              <Card>
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-bold mb-4">Contact Information</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="fullName">Full Name *</Label>
+                      <Input
+                        id="fullName"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="email">Email *</Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        required
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <Label htmlFor="phone">Phone Number *</Label>
+                      <Input
+                        id="phone"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="0712345678"
+                        required
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Shipping Address */}
+              <Card>
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-bold mb-4">Shipping Address</h2>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="address">Street Address *</Label>
+                      <Textarea
+                        id="address"
+                        name="address"
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        rows={2}
+                        required
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="city">City *</Label>
+                        <Input
+                          id="city"
+                          name="city"
+                          value={formData.city}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="postalCode">Postal Code</Label>
+                        <Input
+                          id="postalCode"
+                          name="postalCode"
+                          value={formData.postalCode}
+                          onChange={handleInputChange}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Shipping Priority */}
+              <Card>
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-bold mb-4">Shipping Priority</h2>
+                  <RadioGroup
+                    value={formData.shippingPriority}
+                    onValueChange={(value) => setFormData({ ...formData, shippingPriority: value })}
+                  >
+                    {shippingPriorities.map((priority) => (
+                      <div key={priority.value} className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50">
+                        <RadioGroupItem value={priority.value} id={priority.value} />
+                        <Label htmlFor={priority.value} className="flex-1 cursor-pointer">
+                          <div className="flex justify-between">
+                            <span className="font-medium">{priority.label}</span>
+                            <span className="text-gray-600">
+                              {subtotal >= 50000 ? 'FREE' : `KSh ${priority.baseFee}`}
+                            </span>
+                          </div>
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                  {subtotal >= 50000 && (
+                    <p className="text-sm text-green-600 mt-2">
+                      🎉 You qualify for free shipping!
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Payment Method */}
+              <Card>
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-bold mb-4">Payment Method</h2>
+                  <RadioGroup
+                    value={formData.paymentMethod}
+                    onValueChange={(value) => setFormData({ ...formData, paymentMethod: value })}
+                  >
+                    {paymentMethods.map((method) => (
+                      <div key={method.value} className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50">
+                        <RadioGroupItem value={method.value} id={method.value} />
+                        <Label htmlFor={method.value} className="flex-1 cursor-pointer flex items-center gap-2">
+                          {method.value === 'mpesa' && <Smartphone className="h-5 w-5 text-green-600" />}
+                          {method.value === 'card' && <CreditCard className="h-5 w-5 text-blue-600" />}
+                          {method.value === 'bank' && <Building className="h-5 w-5 text-gray-600" />}
+                          <span className="font-medium">{method.label}</span>
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+
+                  {formData.paymentMethod === 'mpesa' && (
+                    <div className="mt-4">
+                      <Label htmlFor="mpesaPhone">M-Pesa Phone Number *</Label>
+                      <Input
+                        id="mpesaPhone"
+                        name="mpesaPhone"
+                        value={formData.mpesaPhone}
+                        onChange={handleInputChange}
+                        placeholder="0712345678"
+                        required
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        You will receive an M-Pesa prompt on this number
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Order Notes */}
+              <Card>
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-bold mb-4">Order Notes (Optional)</h2>
+                  <Textarea
+                    name="notes"
+                    value={formData.notes}
+                    onChange={handleInputChange}
+                    placeholder="Any special instructions for delivery?"
+                    rows={3}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Order Summary */}
+            <div>
+              <Card className="sticky top-24">
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-bold text-gray-900 mb-6">Order Summary</h2>
+
+                  {/* Cart Items */}
+                  <div className="space-y-3 mb-6 max-h-60 overflow-y-auto">
+                    {cart.map((item) => (
+                      <div key={item.id} className="flex gap-3">
+                        <img
+                          src={item.images[0]}
+                          alt={item.name}
+                          className="w-16 h-16 object-cover rounded"
+                        />
+                        <div className="flex-1">
+                          <p className="font-medium text-sm line-clamp-2">{item.name}</p>
+                          <p className="text-sm text-gray-600">
+                            {item.quantity} x KSh {item.price.toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Price Breakdown */}
+                  <div className="space-y-3 border-t pt-4">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Subtotal</span>
+                      <span className="font-medium">KSh {subtotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Shipping Fee</span>
+                      <span className="font-medium">
+                        {shippingFee === 0 ? 'FREE' : `KSh ${shippingFee.toLocaleString()}`}
+                      </span>
+                    </div>
+                    <div className="border-t pt-3">
+                      <div className="flex justify-between text-lg font-bold">
+                        <span>Total</span>
+                        <span className="text-orange-600">KSh {total.toLocaleString()}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="w-full bg-orange-600 hover:bg-orange-700 text-lg py-6 mt-6"
+                  >
+                    Place Order
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default Checkout;
