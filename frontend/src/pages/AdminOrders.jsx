@@ -62,7 +62,7 @@ const AdminOrders = () => {
 
   const handleAssignVehicle = (orderId, vehicleId) => {
     const updated = orders.map(o => 
-      o.id === orderId ? { ...o, assignedVehicle: vehicleId, status: 'shipped' } : o
+      o.id === orderId ? { ...o, assignedVehicle: vehicleId, status: 'in-transit-shipper' } : o
     );
     setOrders(updated);
     
@@ -73,8 +73,90 @@ const AdminOrders = () => {
 
     toast({
       title: 'Vehicle Assigned',
-      description: `Order ${orderId} has been assigned to vehicle`
+      description: `Order ${orderId} has been assigned to vehicle ${vehicleId}`
     });
+  };
+
+  const handleEditOrder = (order) => {
+    setEditingOrder(order);
+    setNewStatus(order.status);
+    setNewVehicle(order.assignedVehicle || '');
+    setDialogOpen(true);
+  };
+
+  const handleUpdateOrder = () => {
+    if (!editingOrder) return;
+
+    const updated = orders.map(o => {
+      if (o.id === editingOrder.id) {
+        const updatedOrder = { ...o };
+        
+        // Update status if changed
+        if (newStatus && newStatus !== o.status) {
+          updatedOrder.status = newStatus;
+        }
+
+        // Update vehicle if changed
+        if (newVehicle !== o.assignedVehicle) {
+          // Free up old vehicle if it exists
+          if (o.assignedVehicle) {
+            const updatedFleet = fleet.map(v =>
+              v.id === o.assignedVehicle ? { ...v, status: 'available', currentOrder: null } : v
+            );
+            setFleet(updatedFleet);
+          }
+
+          // Assign new vehicle
+          if (newVehicle) {
+            updatedOrder.assignedVehicle = newVehicle;
+            const updatedFleet = fleet.map(v =>
+              v.id === newVehicle ? { ...v, status: 'in-transit', currentOrder: o.id } : v
+            );
+            setFleet(updatedFleet);
+          } else {
+            updatedOrder.assignedVehicle = null;
+          }
+        }
+
+        return updatedOrder;
+      }
+      return o;
+    });
+
+    setOrders(updated);
+    setDialogOpen(false);
+    
+    toast({
+      title: 'Order Updated',
+      description: `Order ${editingOrder.id} has been updated successfully`
+    });
+  };
+
+  const getStatusColor = (status) => {
+    const statusConfig = ORDER_STATUSES.find(s => s.value === status);
+    if (!statusConfig) return 'bg-gray-100 text-gray-800 border-gray-300';
+    
+    const colorMap = {
+      yellow: 'bg-yellow-100 text-yellow-800 border-yellow-300',
+      blue: 'bg-blue-100 text-blue-800 border-blue-300',
+      indigo: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+      purple: 'bg-purple-100 text-purple-800 border-purple-300',
+      violet: 'bg-violet-100 text-violet-800 border-violet-300',
+      pink: 'bg-pink-100 text-pink-800 border-pink-300',
+      cyan: 'bg-cyan-100 text-cyan-800 border-cyan-300',
+      teal: 'bg-teal-100 text-teal-800 border-teal-300',
+      green: 'bg-green-100 text-green-800 border-green-300',
+      orange: 'bg-orange-100 text-orange-800 border-orange-300',
+      red: 'bg-red-100 text-red-800 border-red-300',
+      gray: 'bg-gray-100 text-gray-800 border-gray-300'
+    };
+    
+    return colorMap[statusConfig.color] || colorMap.gray;
+  };
+
+  const getStatusLabel = (status) => {
+    const statusConfig = ORDER_STATUSES.find(s => s.value === status);
+    return statusConfig ? statusConfig.label : status;
   };
 
   return (
