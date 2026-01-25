@@ -12,6 +12,9 @@ class VehicleBase(BaseModel):
     vehicle_number: str
     type: VehicleType
     driver: str
+    driver_phone: Optional[str] = None
+    co_driver: Optional[str] = None  # Co-driver/Conductor name
+    co_driver_phone: Optional[str] = None
     capacity: str  # e.g., "1000kg", "50kg"
     location: str
 
@@ -24,6 +27,9 @@ class VehicleUpdate(BaseModel):
     vehicle_number: Optional[str] = None
     type: Optional[VehicleType] = None
     driver: Optional[str] = None
+    driver_phone: Optional[str] = None
+    co_driver: Optional[str] = None
+    co_driver_phone: Optional[str] = None
     capacity: Optional[str] = None
     location: Optional[str] = None
     status: Optional[VehicleStatus] = None
