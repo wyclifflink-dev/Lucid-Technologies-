@@ -71,7 +71,7 @@ const InsuranceTermsDialog = ({ open, onOpenChange, onAccept, insuranceDetails }
             <div className="space-y-4">
               <h3 className="font-semibold text-gray-900">1. Policy Coverage</h3>
               <p className="text-sm text-gray-700">
-                This insurance policy provides coverage for loss, damage, or theft of goods during transit and delivery. 
+                This insurance policy is underwritten by BRITAM INSURANCE and provides coverage for loss, damage, or theft of goods during transit and delivery. 
                 Coverage begins when the order is dispatched and ends upon successful delivery or 30 days from purchase date, whichever comes first.
               </p>
 
