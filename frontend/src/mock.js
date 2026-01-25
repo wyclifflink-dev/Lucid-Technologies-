@@ -223,7 +223,20 @@ export const mockWarehouses = [
     location: 'Industrial Area, Nairobi',
     capacity: '10000 items',
     currentStock: 7500,
-    businesses: ['1', '3']
+    businesses: ['1', '3'],
+    // Space utilization metrics
+    totalFloorSpace: 15000, // in square meters
+    usedFloorSpace: 11250,
+    totalRackSpace: 5000, // in pallet positions
+    usedRackSpace: 3750,
+    storageZones: {
+      ambient: { total: 8000, used: 6000 },
+      refrigerated: { total: 1500, used: 1200 },
+      hazardous: { total: 500, used: 300 }
+    },
+    pickingLocations: 250,
+    loadingBays: 12,
+    activeLoadingBays: 8
   },
   {
     id: 'WH-002',
@@ -231,7 +244,20 @@ export const mockWarehouses = [
     location: 'Changamwe, Mombasa',
     capacity: '5000 items',
     currentStock: 3200,
-    businesses: ['1']
+    businesses: ['1'],
+    // Space utilization metrics
+    totalFloorSpace: 8000, // in square meters
+    usedFloorSpace: 5120,
+    totalRackSpace: 2500, // in pallet positions
+    usedRackSpace: 1600,
+    storageZones: {
+      ambient: { total: 4000, used: 2560 },
+      refrigerated: { total: 800, used: 512 },
+      hazardous: { total: 200, used: 128 }
+    },
+    pickingLocations: 120,
+    loadingBays: 6,
+    activeLoadingBays: 4
   }
 ];
 
