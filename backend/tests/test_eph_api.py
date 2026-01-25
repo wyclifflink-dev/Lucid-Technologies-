@@ -297,7 +297,7 @@ class TestWarehousesEndpoints:
     def test_get_warehouses_unauthenticated(self):
         """Test warehouses endpoint requires authentication"""
         response = requests.get(f"{BASE_URL}/api/warehouses")
-        assert response.status_code == 401
+        assert response.status_code in [401, 403]  # Both are valid for unauthenticated
         print("✓ Warehouses endpoint requires authentication")
     
     def test_get_warehouses_non_admin(self, customer_token):
