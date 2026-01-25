@@ -310,7 +310,7 @@ const AdminOrders = () => {
                     <SelectValue placeholder="Select vehicle" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No vehicle (unassign)</SelectItem>
+                    <SelectItem value="unassigned">No vehicle (unassign)</SelectItem>
                     {fleet.map((vehicle) => (
                       <SelectItem key={vehicle.id} value={vehicle.id}>
                         {vehicle.vehicleNumber} - {vehicle.status}
