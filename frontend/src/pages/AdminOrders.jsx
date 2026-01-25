@@ -313,19 +313,7 @@ const AdminOrders = () => {
                     <SelectItem value="">No vehicle (unassign)</SelectItem>
                     {fleet.map((vehicle) => (
                       <SelectItem key={vehicle.id} value={vehicle.id}>
-                        <div className="flex items-center justify-between gap-4">
-                          <span>{vehicle.vehicleNumber}</span>
-                          <Badge 
-                            variant="outline" 
-                            className={
-                              vehicle.status === 'available'
-                                ? 'bg-green-100 text-green-800 border-green-300'
-                                : 'bg-gray-100 text-gray-600 border-gray-300'
-                            }
-                          >
-                            {vehicle.status}
-                          </Badge>
-                        </div>
+                        {vehicle.vehicleNumber} - {vehicle.status}
                       </SelectItem>
                     ))}
                   </SelectContent>
