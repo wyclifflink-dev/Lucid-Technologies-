@@ -38,6 +38,10 @@ const AdminOrders = () => {
   const { user, loading } = useAuth();
   const [orders, setOrders] = useState(mockOrders);
   const [fleet, setFleet] = useState(mockFleetVehicles);
+  const [editingOrder, setEditingOrder] = useState(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [newStatus, setNewStatus] = useState('');
+  const [newVehicle, setNewVehicle] = useState('');
 
   useEffect(() => {
     if (!loading && (!user || user.role !== 'admin')) {
