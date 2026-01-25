@@ -127,13 +127,21 @@ const InsuranceTermsDialog = ({ open, onOpenChange, onAccept, insuranceDetails }
 
               <h3 className="font-semibold text-gray-900">9. Governing Law</h3>
               <p className="text-sm text-gray-700">
-                This policy is governed by the laws of Kenya. Any disputes shall be resolved in accordance with Kenyan law.
+                This policy is issued by BRITAM INSURANCE and is governed by the laws of Kenya. Any disputes shall be resolved in accordance with Kenyan law and regulations governing insurance contracts.
               </p>
 
               <h3 className="font-semibold text-gray-900">10. Contact Information</h3>
-              <p className="text-sm text-gray-700">
-                For claims or inquiries, contact EPH Insurance Partners Ltd at insurance@eph.co.ke or call +254 700 123 456
-              </p>
+              <div className="text-sm text-gray-700 space-y-1">
+                <p><strong>BRITAM INSURANCE</strong></p>
+                <p>For claims or inquiries:</p>
+                <p>📞 Phone: +254 709 906 000</p>
+                <p>📧 Email: insurance@britam.com</p>
+                <p>🌐 Website: www.britam.com</p>
+                <p className="mt-2 text-xs">
+                  Operating Hours: Monday - Friday: 8:00 AM - 5:00 PM | Saturday: 8:00 AM - 1:00 PM<br />
+                  24/7 Emergency Claims Hotline: +254 709 906 000
+                </p>
+              </div>
             </div>
 
             <div className="bg-green-50 p-4 rounded-lg border border-green-200 mt-6">
