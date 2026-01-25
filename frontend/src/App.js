@@ -61,6 +61,10 @@ function App() {
                 <Route path="/business/register" element={<BusinessRegister />} />
                 <Route path="/business/dashboard" element={<BusinessDashboard />} />
                 <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                <Route path="/admin/businesses" element={<AdminBusinesses />} />
+                <Route path="/admin/orders" element={<AdminOrders />} />
+                <Route path="/admin/fleet" element={<AdminFleet />} />
+                <Route path="/admin/warehouses" element={<AdminWarehouses />} />
               </Routes>
             </AppLayout>
           </WishlistProvider>
