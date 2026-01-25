@@ -134,6 +134,7 @@ EPH is a full-fledged e-commerce ecosystem for the Kenyan market, similar to Ama
 - [x] Database seeding endpoint
 - [x] **Order Tracking Page** - Real-time visual timeline with status updates
 - [x] **Fleet Management Enhancement** - Edit driver, add co-driver/conductor with phone numbers
+- [x] **Driver Assignment History** - Full audit trail of driver/co-driver changes with timestamps
 
 ## Next Steps (Prioritized)
 
