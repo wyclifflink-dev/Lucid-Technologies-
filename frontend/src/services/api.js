@@ -406,11 +406,134 @@ export const warehousesAPI = {
   }
 };
 
+// ==================== WAREHOUSE INVENTORY API ====================
+
+export const warehouseInventoryAPI = {
+  // Items
+  getItems: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/items${queryString ? `?${queryString}` : ''}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  getItem: async (itemId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/items/${itemId}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  createItem: async (itemData) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/items`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(itemData)
+    });
+    return handleResponse(response);
+  },
+
+  updateItem: async (itemId, itemData) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/items/${itemId}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(itemData)
+    });
+    return handleResponse(response);
+  },
+
+  deleteItem: async (itemId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/items/${itemId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  // Inbound
+  getInbound: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/inbound${queryString ? `?${queryString}` : ''}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  createInbound: async (movementData) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/inbound`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(movementData)
+    });
+    return handleResponse(response);
+  },
+
+  processInbound: async (movementId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/inbound/${movementId}/process`, {
+      method: 'POST',
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  // Outbound
+  getOutbound: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/outbound${queryString ? `?${queryString}` : ''}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  createOutbound: async (movementData) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/outbound`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(movementData)
+    });
+    return handleResponse(response);
+  },
+
+  pickOutbound: async (movementId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/outbound/${movementId}/pick`, {
+      method: 'POST',
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  shipOutbound: async (movementId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/outbound/${movementId}/ship`, {
+      method: 'POST',
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  // Locations
+  getLocations: async (warehouseId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/locations/${warehouseId}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  getStats: async (warehouseId) => {
+    const response = await fetch(`${API_URL}/api/warehouse-inventory/stats/${warehouseId}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  }
+};
+
 export default {
   auth: authAPI,
   products: productsAPI,
   orders: ordersAPI,
   businesses: businessesAPI,
   fleet: fleetAPI,
-  warehouses: warehousesAPI
+  driverHistory: driverHistoryAPI,
+  warehouses: warehousesAPI,
+  warehouseInventory: warehouseInventoryAPI
 };
