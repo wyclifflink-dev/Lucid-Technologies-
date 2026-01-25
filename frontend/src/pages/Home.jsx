@@ -1,13 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
-import { mockProducts, mockCategories } from '../mock';
-import { ArrowRight, Package, Truck, Warehouse, ShieldCheck } from 'lucide-react';
+import { productsAPI } from '../services/api';
+import { mockCategories } from '../mock';
+import { ArrowRight, Package, Truck, Warehouse, ShieldCheck, Loader2 } from 'lucide-react';
 
 const Home = () => {
   const navigate = useNavigate();
-  const featuredProducts = mockProducts.slice(0, 4);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const products = await productsAPI.getAll({ limit: 4 });
+        setFeaturedProducts(products);
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+        // Fallback to empty array on error
+        setFeaturedProducts([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
@@ -27,6 +46,7 @@ const Home = () => {
               size="lg"
               onClick={() => navigate('/products')}
               className="bg-orange-600 hover:bg-orange-700 text-lg px-8 py-6"
+              data-testid="shop-now-btn"
             >
               Shop Now
               <ArrowRight className="ml-2 h-5 w-5" />
@@ -36,6 +56,7 @@ const Home = () => {
               variant="outline"
               onClick={() => navigate('/business/register')}
               className="text-lg px-8 py-6 border-orange-600 text-orange-600 hover:bg-orange-50"
+              data-testid="join-business-btn"
             >
               Join as Business
             </Button>
@@ -113,6 +134,7 @@ const Home = () => {
                 key={category}
                 onClick={() => navigate(`/products?category=${category}`)}
                 className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-md hover:border-orange-300 transition-all"
+                data-testid={`category-${category.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 <p className="text-center font-medium text-gray-900">{category}</p>
               </button>
@@ -127,36 +149,50 @@ const Home = () => {
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
             Featured Products
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredProducts.map((product) => (
-              <Card
-                key={product.id}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-                onClick={() => navigate(`/product/${product.id}`)}
-              >
-                <div className="aspect-square overflow-hidden rounded-t-lg">
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <CardContent className="pt-4">
-                  <h3 className="font-semibold text-lg mb-2 line-clamp-2">
-                    {product.name}
-                  </h3>
-                  <p className="text-sm text-gray-600 mb-2">{product.businessName}</p>
-                  <p className="text-xl font-bold text-orange-600">
-                    KSh {product.price.toLocaleString()}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+            </div>
+          ) : featuredProducts.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <p>No products available at the moment.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {featuredProducts.map((product) => (
+                <Card
+                  key={product.id}
+                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => navigate(`/product/${product.id}`)}
+                  data-testid={`product-card-${product.id}`}
+                >
+                  <div className="aspect-square overflow-hidden rounded-t-lg">
+                    <img
+                      src={product.images?.[0] || 'https://via.placeholder.com/400'}
+                      alt={product.name}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <CardContent className="pt-4">
+                    <h3 className="font-semibold text-lg mb-2 line-clamp-2">
+                      {product.name}
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-2">{product.business_name}</p>
+                    <p className="text-xl font-bold text-orange-600">
+                      KSh {product.price.toLocaleString()}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+          
           <div className="text-center mt-8">
             <Button
               onClick={() => navigate('/products')}
               className="bg-orange-600 hover:bg-orange-700"
+              data-testid="view-all-products-btn"
             >
               View All Products
             </Button>
@@ -178,6 +214,7 @@ const Home = () => {
             size="lg"
             onClick={() => navigate('/business/register')}
             className="bg-white text-orange-600 hover:bg-gray-100 text-lg px-8 py-6"
+            data-testid="get-started-btn"
           >
             Get Started
             <ArrowRight className="ml-2 h-5 w-5" />
