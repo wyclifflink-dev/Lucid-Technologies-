@@ -25,23 +25,25 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from '../components/ui/dialog';
 import { Label } from '../components/ui/label';
 import { toast } from '../hooks/use-toast';
-import { mockOrders, mockFleetVehicles, ORDER_STATUSES } from '../mock';
-import { RefreshCw, Edit } from 'lucide-react';
+import { ordersAPI, fleetAPI } from '../services/api';
+import { ORDER_STATUSES } from '../mock';
+import { RefreshCw, Edit, Loader2 } from 'lucide-react';
 
 const AdminOrders = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [orders, setOrders] = useState(mockOrders);
-  const [fleet, setFleet] = useState(mockFleetVehicles);
+  const [orders, setOrders] = useState([]);
+  const [fleet, setFleet] = useState([]);
   const [editingOrder, setEditingOrder] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [newStatus, setNewStatus] = useState('');
-  const [newVehicle, setNewVehicle] = useState('');
+  const [newVehicle, setNewVehicle] = useState('unassigned');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
     if (!loading && (!user || user.role !== 'admin')) {
@@ -49,88 +51,112 @@ const AdminOrders = () => {
     }
   }, [user, loading, navigate]);
 
-  if (loading) {
+  useEffect(() => {
+    if (user && user.role === 'admin') {
+      fetchData();
+    }
+  }, [user]);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [ordersData, fleetData] = await Promise.all([
+        ordersAPI.getAll(),
+        fleetAPI.getAll()
+      ]);
+      setOrders(ordersData);
+      setFleet(fleetData);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to load data: ' + error.message,
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+      <AdminLayout>
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <Loader2 className="h-12 w-12 animate-spin text-orange-600 mx-auto" />
+            <p className="mt-4 text-gray-600">Loading orders...</p>
+          </div>
         </div>
-      </div>
+      </AdminLayout>
     );
   }
 
-  const handleAssignVehicle = (orderId, vehicleId) => {
-    const updated = orders.map(o => 
-      o.id === orderId ? { ...o, assignedVehicle: vehicleId, status: 'in-transit-shipper' } : o
-    );
-    setOrders(updated);
-    
-    const updatedFleet = fleet.map(v =>
-      v.id === vehicleId ? { ...v, status: 'in-transit', currentOrder: orderId } : v
-    );
-    setFleet(updatedFleet);
-
-    toast({
-      title: 'Vehicle Assigned',
-      description: `Order ${orderId} has been assigned to vehicle ${vehicleId}`
-    });
+  const handleAssignVehicle = async (orderId, vehicleId) => {
+    try {
+      await fleetAPI.assignToOrder(vehicleId, orderId);
+      
+      toast({
+        title: 'Vehicle Assigned',
+        description: `Order ${orderId} has been assigned to vehicle ${vehicleId}`
+      });
+      
+      // Refresh data
+      fetchData();
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to assign vehicle: ' + error.message,
+        variant: 'destructive'
+      });
+    }
   };
 
   const handleEditOrder = (order) => {
     setEditingOrder(order);
     setNewStatus(order.status);
-    setNewVehicle(order.assignedVehicle || 'unassigned');
+    setNewVehicle(order.assigned_vehicle || 'unassigned');
     setDialogOpen(true);
   };
 
-  const handleUpdateOrder = () => {
+  const handleUpdateOrder = async () => {
     if (!editingOrder) return;
 
-    const updated = orders.map(o => {
-      if (o.id === editingOrder.id) {
-        const updatedOrder = { ...o };
-        
-        // Update status if changed
-        if (newStatus && newStatus !== o.status) {
-          updatedOrder.status = newStatus;
-        }
-
-        // Update vehicle if changed
-        const actualNewVehicle = newVehicle === 'unassigned' ? null : newVehicle;
-        if (actualNewVehicle !== o.assignedVehicle) {
-          // Free up old vehicle if it exists
-          if (o.assignedVehicle) {
-            const updatedFleet = fleet.map(v =>
-              v.id === o.assignedVehicle ? { ...v, status: 'available', currentOrder: null } : v
-            );
-            setFleet(updatedFleet);
-          }
-
-          // Assign new vehicle
-          if (actualNewVehicle) {
-            updatedOrder.assignedVehicle = actualNewVehicle;
-            const updatedFleet = fleet.map(v =>
-              v.id === actualNewVehicle ? { ...v, status: 'in-transit', currentOrder: o.id } : v
-            );
-            setFleet(updatedFleet);
-          } else {
-            updatedOrder.assignedVehicle = null;
-          }
-        }
-
-        return updatedOrder;
+    setIsUpdating(true);
+    try {
+      const updateData = {};
+      
+      // Update status if changed
+      if (newStatus && newStatus !== editingOrder.status) {
+        updateData.status = newStatus;
       }
-      return o;
-    });
 
-    setOrders(updated);
-    setDialogOpen(false);
-    
-    toast({
-      title: 'Order Updated',
-      description: `Order ${editingOrder.id} has been updated successfully`
-    });
+      // Update vehicle if changed
+      const actualNewVehicle = newVehicle === 'unassigned' ? null : newVehicle;
+      if (actualNewVehicle !== editingOrder.assigned_vehicle) {
+        updateData.assigned_vehicle = newVehicle;
+      }
+
+      if (Object.keys(updateData).length > 0) {
+        await ordersAPI.update(editingOrder.id, updateData);
+      }
+
+      setDialogOpen(false);
+      
+      toast({
+        title: 'Order Updated',
+        description: `Order ${editingOrder.id} has been updated successfully`
+      });
+
+      // Refresh data
+      fetchData();
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to update order: ' + error.message,
+        variant: 'destructive'
+      });
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const getStatusColor = (status) => {
@@ -163,90 +189,102 @@ const AdminOrders = () => {
   return (
     <AdminLayout>
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Management</h1>
-          <p className="text-gray-600">Manage and assign orders to fleet vehicles</p>
+        <div className="mb-8 flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Management</h1>
+            <p className="text-gray-600">Manage and assign orders to fleet vehicles</p>
+          </div>
+          <Button onClick={fetchData} variant="outline" className="gap-2">
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </Button>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>All Orders</CardTitle>
+            <CardTitle>All Orders ({orders.length})</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order ID</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Shipping Address</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Assigned Vehicle</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {orders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell className="font-medium">{order.id}</TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{order.customerName}</p>
-                        <p className="text-sm text-gray-600">{order.customerEmail}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>KSh {order.total.toLocaleString()}</TableCell>
-                    <TableCell className="max-w-xs truncate">{order.shippingAddress}</TableCell>
-                    <TableCell className="capitalize">{order.shippingPriority}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={getStatusColor(order.status)}>
-                        {getStatusLabel(order.status)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {order.assignedVehicle ? (
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium">
-                            {fleet.find(v => v.id === order.assignedVehicle)?.vehicleNumber || order.assignedVehicle}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-gray-500">Not assigned</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {order.status === 'pending' && !order.assignedVehicle ? (
-                        <Select onValueChange={(value) => handleAssignVehicle(order.id, value)}>
-                          <SelectTrigger className="w-40">
-                            <SelectValue placeholder="Assign" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {fleet
-                              .filter(v => v.status === 'available')
-                              .map((vehicle) => (
-                                <SelectItem key={vehicle.id} value={vehicle.id}>
-                                  {vehicle.vehicleNumber}
-                                </SelectItem>
-                              ))}
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleEditOrder(order)}
-                          className="gap-2"
-                        >
-                          <Edit className="h-4 w-4" />
-                          Manage
-                        </Button>
-                      )}
-                    </TableCell>
+            {orders.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No orders found
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Order ID</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Shipping Address</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Assigned Vehicle</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {orders.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell className="font-medium">{order.id.slice(0, 8)}...</TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{order.customer_name}</p>
+                          <p className="text-sm text-gray-600">{order.customer_email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>KSh {order.total.toLocaleString()}</TableCell>
+                      <TableCell className="max-w-xs truncate">{order.shipping_address}</TableCell>
+                      <TableCell className="capitalize">{order.shipping_priority}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={getStatusColor(order.status)}>
+                          {getStatusLabel(order.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {order.assigned_vehicle ? (
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">
+                              {fleet.find(v => v.id === order.assigned_vehicle)?.vehicle_number || order.assigned_vehicle}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-sm text-gray-500">Not assigned</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {order.status === 'pending' && !order.assigned_vehicle ? (
+                          <Select onValueChange={(value) => handleAssignVehicle(order.id, value)}>
+                            <SelectTrigger className="w-40">
+                              <SelectValue placeholder="Assign" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {fleet
+                                .filter(v => v.status === 'available')
+                                .map((vehicle) => (
+                                  <SelectItem key={vehicle.id} value={vehicle.id}>
+                                    {vehicle.vehicle_number}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEditOrder(order)}
+                            className="gap-2"
+                          >
+                            <Edit className="h-4 w-4" />
+                            Manage
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
 
@@ -254,7 +292,7 @@ const AdminOrders = () => {
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Manage Order {editingOrder?.id}</DialogTitle>
+              <DialogTitle>Manage Order {editingOrder?.id?.slice(0, 8)}...</DialogTitle>
             </DialogHeader>
             <div className="space-y-6 py-4">
               {/* Current Status Display */}
@@ -270,8 +308,8 @@ const AdminOrders = () => {
                   <div>
                     <p className="text-gray-600">Vehicle:</p>
                     <p className="font-medium mt-1">
-                      {editingOrder?.assignedVehicle 
-                        ? fleet.find(v => v.id === editingOrder.assignedVehicle)?.vehicleNumber 
+                      {editingOrder?.assigned_vehicle 
+                        ? fleet.find(v => v.id === editingOrder.assigned_vehicle)?.vehicle_number 
                         : 'Not assigned'}
                     </p>
                   </div>
@@ -314,7 +352,7 @@ const AdminOrders = () => {
                     <SelectItem value="unassigned">No vehicle (unassign)</SelectItem>
                     {fleet.map((vehicle) => (
                       <SelectItem key={vehicle.id} value={vehicle.id}>
-                        {vehicle.vehicleNumber} - {vehicle.status}
+                        {vehicle.vehicle_number} - {vehicle.status}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -325,11 +363,22 @@ const AdminOrders = () => {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={isUpdating}>
                 Cancel
               </Button>
-              <Button onClick={handleUpdateOrder} className="bg-orange-600 hover:bg-orange-700">
-                Update Order
+              <Button 
+                onClick={handleUpdateOrder} 
+                className="bg-orange-600 hover:bg-orange-700"
+                disabled={isUpdating}
+              >
+                {isUpdating ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Updating...
+                  </>
+                ) : (
+                  'Update Order'
+                )}
               </Button>
             </DialogFooter>
           </DialogContent>
