@@ -7,40 +7,57 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
 import { toast } from '../hooks/use-toast';
-import { Package } from 'lucide-react';
+import { Package, Loader2 } from 'lucide-react';
+import { authAPI } from '../services/api';
 
 const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     role: 'customer'
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
 
-    // Mock login - in real app, this would call an API
-    const mockUser = {
-      id: Math.random().toString(36).substr(2, 9),
-      email: formData.email,
-      name: formData.email.split('@')[0],
-      role: formData.role,
-      token: 'mock-jwt-token-' + Math.random().toString(36).substr(2, 9)
-    };
+    try {
+      const response = await authAPI.login(formData.email, formData.password, formData.role);
+      
+      // Create user object from API response
+      const userData = {
+        id: response.user.id,
+        email: response.user.email,
+        name: response.user.name,
+        role: response.user.role,
+        token: response.access_token,
+        businessId: response.user.business_id
+      };
 
-    login(mockUser);
-    toast({
-      title: 'Login Successful',
-      description: `Welcome back, ${mockUser.name}!`
-    });
+      login(userData);
+      
+      toast({
+        title: 'Login Successful',
+        description: `Welcome back, ${userData.name}!`
+      });
 
-    // Redirect based on role
-    if (formData.role === 'customer') {
-      navigate('/');
-    } else {
-      navigate(`/${formData.role}/dashboard`);
+      // Redirect based on role
+      if (formData.role === 'customer') {
+        navigate('/');
+      } else {
+        navigate(`/${formData.role}/dashboard`);
+      }
+    } catch (error) {
+      toast({
+        title: 'Login Failed',
+        description: error.message || 'Invalid email or password',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -64,6 +81,7 @@ const Login = () => {
               <RadioGroup
                 value={formData.role}
                 onValueChange={(value) => setFormData({ ...formData, role: value })}
+                disabled={isLoading}
               >
                 <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50">
                   <RadioGroupItem value="customer" id="customer" />
@@ -90,6 +108,8 @@ const Login = () => {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required
+                disabled={isLoading}
+                data-testid="login-email-input"
               />
             </div>
 
@@ -103,11 +123,25 @@ const Login = () => {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required
+                disabled={isLoading}
+                data-testid="login-password-input"
               />
             </div>
 
-            <Button type="submit" className="w-full bg-orange-600 hover:bg-orange-700 py-6">
-              Login
+            <Button 
+              type="submit" 
+              className="w-full bg-orange-600 hover:bg-orange-700 py-6"
+              disabled={isLoading}
+              data-testid="login-submit-button"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Logging in...
+                </>
+              ) : (
+                'Login'
+              )}
             </Button>
           </form>
 
@@ -118,6 +152,14 @@ const Login = () => {
                 Sign Up
               </Link>
             </p>
+          </div>
+
+          {/* Demo credentials hint */}
+          <div className="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-600">
+            <p className="font-medium mb-1">Demo Credentials:</p>
+            <p>Admin: admin@eph.co.ke / password123</p>
+            <p>Customer: customer@eph.co.ke / password123</p>
+            <p>Business: business@eph.co.ke / password123</p>
           </div>
         </CardContent>
       </Card>
