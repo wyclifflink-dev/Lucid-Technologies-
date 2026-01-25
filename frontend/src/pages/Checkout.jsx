@@ -217,7 +217,8 @@ const Checkout = () => {
 
   const subtotal = getCartTotal();
   const shippingFee = calculateShippingFee();
-  const total = subtotal + shippingFee;
+  const insuranceFee = formData.wantsInsurance && insuranceDetails ? insuranceDetails.premium : 0;
+  const total = subtotal + shippingFee + insuranceFee;
 
   return (
     <div className="min-h-screen bg-gray-50">
