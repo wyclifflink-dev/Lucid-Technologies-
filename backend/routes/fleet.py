@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Query
 from datetime import datetime, timezone
 from typing import List, Optional
+import uuid
 from models.fleet import VehicleCreate, VehicleUpdate, VehicleInDB, VehicleResponse
 from models.user import TokenData
 from utils.dependencies import require_admin
