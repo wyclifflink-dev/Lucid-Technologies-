@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { ShoppingCart, User, Package, LogOut, Search, Heart, RotateCcw } from 'lucide-react';
+import { ShoppingCart, User, Package, LogOut, Search, Heart, RotateCcw, MapPin } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -124,6 +124,10 @@ const Navbar = () => {
                         <DropdownMenuItem onClick={() => navigate('/orders')}>
                           <Package className="h-4 w-4 mr-2" />
                           My Orders
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate('/track')}>
+                          <MapPin className="h-4 w-4 mr-2" />
+                          Track Order
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => navigate('/wishlist')}>
                           <Heart className="h-4 w-4 mr-2" />
