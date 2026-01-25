@@ -127,9 +127,14 @@ const Orders = () => {
                       </p>
                     </div>
                   </div>
-                  <Badge className={getStatusColor(order.status)}>
-                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                  </Badge>
+                  <div className="text-right">
+                    <Badge className={getStatusColor(order.status)}>
+                      {getStatusLabel(order.status)}
+                    </Badge>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {getStatusDescription(order.status)}
+                    </p>
+                  </div>
                 </div>
 
                 {/* Order Items */}
