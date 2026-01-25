@@ -132,6 +132,7 @@ EPH is a full-fledged e-commerce ecosystem for the Kenyan market, similar to Ama
 - [x] Integrated Admin Orders page with backend API
 - [x] Integrated Home page products with backend API
 - [x] Database seeding endpoint
+- [x] **Order Tracking Page** - Real-time visual timeline with status updates
 
 ## Next Steps (Prioritized)
 
@@ -168,4 +169,5 @@ EPH is a full-fledged e-commerce ecosystem for the Kenyan market, similar to Ama
 ## Files Reference
 - Backend: `/app/backend/server.py`, `/app/backend/routes/`, `/app/backend/models/`
 - Frontend: `/app/frontend/src/pages/`, `/app/frontend/src/services/api.js`
+- Order Tracking: `/app/frontend/src/pages/OrderTracking.jsx`
 - Tests: `/app/backend/tests/test_eph_api.py`
