@@ -20,8 +20,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '../components/ui/dialog';
+import { Label } from '../components/ui/label';
 import { toast } from '../hooks/use-toast';
-import { mockOrders, mockFleetVehicles } from '../mock';
+import { mockOrders, mockFleetVehicles, ORDER_STATUSES } from '../mock';
+import { RefreshCw, Edit } from 'lucide-react';
 
 const AdminOrders = () => {
   const navigate = useNavigate();
