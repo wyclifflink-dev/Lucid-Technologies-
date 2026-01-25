@@ -71,7 +71,7 @@ export const generatePolicyNumber = () => {
   return `EPH-INS-${timestamp}-${random}`;
 };
 
-// Mock Insurance Provider API
+// Mock Insurance Provider API (BRITAM INSURANCE)
 export const InsuranceAPI = {
   // Purchase insurance policy
   purchasePolicy: async (policyData) => {
@@ -86,9 +86,15 @@ export const InsuranceAPI = {
       issueDate: new Date().toISOString(),
       expiryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days
       ...policyData,
-      provider: 'EPH Insurance Partners Ltd',
+      provider: 'BRITAM INSURANCE',
+      providerCode: 'BRITAM-KE',
+      providerContact: {
+        phone: '+254 709 906 000',
+        email: 'insurance@britam.com',
+        website: 'https://www.britam.com'
+      },
       coverageStartDate: new Date().toISOString(),
-      policyDocument: `https://insurance.eph.co.ke/policy/${policyNumber}.pdf`
+      policyDocument: `https://britam.com/policy-documents/${policyNumber}.pdf`
     };
 
     // Store in localStorage (simulating API storage)
@@ -99,7 +105,7 @@ export const InsuranceAPI = {
     return {
       success: true,
       policy,
-      message: 'Insurance policy purchased successfully'
+      message: 'Insurance policy purchased successfully through BRITAM INSURANCE'
     };
   },
 
@@ -107,24 +113,36 @@ export const InsuranceAPI = {
   sendPolicyEmail: async (email, policy) => {
     await new Promise(resolve => setTimeout(resolve, 500));
     
-    console.log('=== INSURANCE POLICY EMAIL ===');
+    console.log('=== BRITAM INSURANCE POLICY EMAIL ===');
     console.log(`To: ${email}`);
-    console.log(`Subject: Your EPH Insurance Policy - ${policy.policyNumber}`);
+    console.log(`Subject: Your BRITAM Insurance Policy - ${policy.policyNumber}`);
+    console.log(`From: BRITAM Insurance <insurance@britam.com>`);
     console.log('Body:');
-    console.log(`Dear Customer,`);
+    console.log(`Dear ${policy.customerName},`);
+    console.log(`\nThank you for choosing BRITAM INSURANCE to protect your EPH order.`);
     console.log(`\nYour insurance policy has been issued successfully.`);
-    console.log(`\nPolicy Details:`);
-    console.log(`- Policy Number: ${policy.policyNumber}`);
-    console.log(`- Coverage Amount: KSh ${policy.declaredValue.toLocaleString()}`);
-    console.log(`- Compensation: KSh ${policy.compensationAmount.toLocaleString()} (90% of declared value)`);
-    console.log(`- Premium Paid: KSh ${policy.premium.toLocaleString()}`);
-    console.log(`- Valid From: ${new Date(policy.coverageStartDate).toLocaleDateString()}`);
-    console.log(`- Valid Until: ${new Date(policy.expiryDate).toLocaleDateString()}`);
-    console.log(`\nOrder Reference: ${policy.orderReference}`);
+    console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    console.log(`POLICY DETAILS`);
+    console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    console.log(`Policy Number: ${policy.policyNumber}`);
+    console.log(`Provider: BRITAM INSURANCE`);
+    console.log(`Coverage Amount: KSh ${policy.declaredValue.toLocaleString()}`);
+    console.log(`Compensation (90%): KSh ${policy.compensationAmount.toLocaleString()}`);
+    console.log(`Premium Paid: KSh ${policy.premium.toLocaleString()}`);
+    console.log(`Valid From: ${new Date(policy.coverageStartDate).toLocaleDateString('en-KE')}`);
+    console.log(`Valid Until: ${new Date(policy.expiryDate).toLocaleDateString('en-KE')}`);
+    console.log(`Order Reference: ${policy.orderReference}`);
+    console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
     console.log(`\nYour policy document: ${policy.policyDocument}`);
-    console.log('==============================');
+    console.log(`\n24/7 CLAIMS SUPPORT:`);
+    console.log(`Phone: ${policy.providerContact.phone}`);
+    console.log(`Email: ${policy.providerContact.email}`);
+    console.log(`Website: ${policy.providerContact.website}`);
+    console.log(`\nFor any queries or to file a claim, please contact us.`);
+    console.log(`\nThank you for trusting BRITAM INSURANCE.`);
+    console.log('=========================================');
 
-    return { success: true, messageId: 'msg-' + Math.random().toString(36).substr(2, 9) };
+    return { success: true, messageId: 'britam-msg-' + Math.random().toString(36).substr(2, 9) };
   },
 
   // Verify policy status
@@ -135,9 +153,19 @@ export const InsuranceAPI = {
     const policy = policies.find(p => p.policyNumber === policyNumber);
     
     if (policy) {
-      return { success: true, policy, verified: true };
+      return { 
+        success: true, 
+        policy, 
+        verified: true,
+        verifiedBy: 'BRITAM INSURANCE',
+        verificationTimestamp: new Date().toISOString()
+      };
     }
     
-    return { success: false, verified: false, message: 'Policy not found' };
+    return { 
+      success: false, 
+      verified: false, 
+      message: 'Policy not found in BRITAM INSURANCE database' 
+    };
   }
 };
