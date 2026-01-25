@@ -21,6 +21,10 @@ import Register from "./pages/Register";
 import BusinessRegister from "./pages/BusinessRegister";
 import BusinessDashboard from "./pages/BusinessDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminBusinesses from "./pages/AdminBusinesses";
+import AdminOrders from "./pages/AdminOrders";
+import AdminFleet from "./pages/AdminFleet";
+import AdminWarehouses from "./pages/AdminWarehouses";
 
 // Layout wrapper to conditionally show Navbar
 const AppLayout = ({ children }) => {
