@@ -63,6 +63,16 @@ const Navbar = () => {
 
           {/* Navigation Items */}
           <div className="flex items-center space-x-4">
+            {/* Track Order - Always visible */}
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/track')}
+              className="hidden sm:flex items-center gap-2"
+            >
+              <MapPin className="h-4 w-4" />
+              Track Order
+            </Button>
+
             {!user ? (
               <>
                 <Button variant="ghost" onClick={() => navigate('/login')}>
