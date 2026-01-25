@@ -174,17 +174,9 @@ const WarehouseInventory = () => {
 
   const fetchLocations = async () => {
     if (!selectedWarehouse) return;
-    try {
-      const data = await warehouseInventoryAPI.getLocations(selectedWarehouse.id);
-      setWarehouseLocations(data);
-      setLocationDialogOpen(true);
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to load locations: ' + error.message,
-        variant: 'destructive'
-      });
-    }
+    // Use inventory stats for aisle data
+    setWarehouseLocations(inventoryStats);
+    setLocationDialogOpen(true);
   };
 
   const handleCreateInbound = async () => {
