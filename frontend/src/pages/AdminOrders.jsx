@@ -181,7 +181,8 @@ const AdminOrders = () => {
                   <TableHead>Shipping Address</TableHead>
                   <TableHead>Priority</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Assign Vehicle</TableHead>
+                  <TableHead>Assigned Vehicle</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -198,21 +199,23 @@ const AdminOrders = () => {
                     <TableCell className="max-w-xs truncate">{order.shippingAddress}</TableCell>
                     <TableCell className="capitalize">{order.shippingPriority}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={
-                          order.status === 'delivered'
-                            ? 'bg-green-100 text-green-800 border-green-300'
-                            : order.status === 'shipped'
-                            ? 'bg-blue-100 text-blue-800 border-blue-300'
-                            : 'bg-yellow-100 text-yellow-800 border-yellow-300'
-                        }
-                      >
-                        {order.status}
+                      <Badge variant="outline" className={getStatusColor(order.status)}>
+                        {getStatusLabel(order.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {order.status === 'pending' && (
+                      {order.assignedVehicle ? (
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">
+                            {fleet.find(v => v.id === order.assignedVehicle)?.vehicleNumber || order.assignedVehicle}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-sm text-gray-500">Not assigned</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {order.status === 'pending' && !order.assignedVehicle ? (
                         <Select onValueChange={(value) => handleAssignVehicle(order.id, value)}>
                           <SelectTrigger className="w-40">
                             <SelectValue placeholder="Assign" />
@@ -227,15 +230,16 @@ const AdminOrders = () => {
                               ))}
                           </SelectContent>
                         </Select>
-                      )}
-                      {order.assignedVehicle && (
-                        <span className="text-sm text-green-600">Assigned</span>
-                      )}
-                      {order.status === 'shipped' && !order.assignedVehicle && (
-                        <span className="text-sm text-blue-600">In Transit</span>
-                      )}
-                      {order.status === 'delivered' && (
-                        <span className="text-sm text-green-600">Delivered</span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEditOrder(order)}
+                          className="gap-2"
+                        >
+                          <Edit className="h-4 w-4" />
+                          Manage
+                        </Button>
                       )}
                     </TableCell>
                   </TableRow>
@@ -244,6 +248,101 @@ const AdminOrders = () => {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Edit Order Dialog */}
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Manage Order {editingOrder?.id}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+              {/* Current Status Display */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold mb-3">Current Status</h4>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-gray-600">Status:</p>
+                    <Badge variant="outline" className={`mt-1 ${getStatusColor(editingOrder?.status)}`}>
+                      {getStatusLabel(editingOrder?.status)}
+                    </Badge>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">Vehicle:</p>
+                    <p className="font-medium mt-1">
+                      {editingOrder?.assignedVehicle 
+                        ? fleet.find(v => v.id === editingOrder.assignedVehicle)?.vehicleNumber 
+                        : 'Not assigned'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Update Status */}
+              <div>
+                <Label className="text-base font-semibold mb-3 block">Update Status</Label>
+                <Select value={newStatus} onValueChange={setNewStatus}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select new status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ORDER_STATUSES.map((status) => (
+                      <SelectItem key={status.value} value={status.value}>
+                        <div className="flex flex-col items-start py-1">
+                          <span className="font-medium">{status.label}</span>
+                          <span className="text-xs text-gray-500">{status.description}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Reassign Vehicle */}
+              <div>
+                <Label className="text-base font-semibold mb-3 block flex items-center gap-2">
+                  <RefreshCw className="h-4 w-4" />
+                  Reassign Vehicle
+                </Label>
+                <Select value={newVehicle} onValueChange={setNewVehicle}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select vehicle" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">No vehicle (unassign)</SelectItem>
+                    {fleet.map((vehicle) => (
+                      <SelectItem key={vehicle.id} value={vehicle.id}>
+                        <div className="flex items-center justify-between gap-4">
+                          <span>{vehicle.vehicleNumber}</span>
+                          <Badge 
+                            variant="outline" 
+                            className={
+                              vehicle.status === 'available'
+                                ? 'bg-green-100 text-green-800 border-green-300'
+                                : 'bg-gray-100 text-gray-600 border-gray-300'
+                            }
+                          >
+                            {vehicle.status}
+                          </Badge>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-gray-500 mt-2">
+                  Current vehicle will be freed and new vehicle will be assigned to this order
+                </p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleUpdateOrder} className="bg-orange-600 hover:bg-orange-700">
+                Update Order
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </AdminLayout>
   );
