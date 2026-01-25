@@ -305,6 +305,39 @@ export const fleetAPI = {
   }
 };
 
+// ==================== DRIVER HISTORY API ====================
+
+export const driverHistoryAPI = {
+  getAll: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await fetch(`${API_URL}/api/driver-history${queryString ? `?${queryString}` : ''}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  getVehicleHistory: async (vehicleId) => {
+    const response = await fetch(`${API_URL}/api/driver-history/vehicle/${vehicleId}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  getRecent: async (limit = 20) => {
+    const response = await fetch(`${API_URL}/api/driver-history/recent?limit=${limit}`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  getStats: async () => {
+    const response = await fetch(`${API_URL}/api/driver-history/stats`, {
+      headers: authHeaders()
+    });
+    return handleResponse(response);
+  }
+};
+
 // ==================== WAREHOUSES API ====================
 
 export const warehousesAPI = {
