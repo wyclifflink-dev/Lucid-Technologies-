@@ -287,14 +287,16 @@ const AdminOrders = () => {
                   <SelectContent>
                     {ORDER_STATUSES.map((status) => (
                       <SelectItem key={status.value} value={status.value}>
-                        <div className="flex flex-col items-start py-1">
-                          <span className="font-medium">{status.label}</span>
-                          <span className="text-xs text-gray-500">{status.description}</span>
-                        </div>
+                        {status.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {newStatus && (
+                  <p className="text-xs text-gray-500 mt-2">
+                    {ORDER_STATUSES.find(s => s.value === newStatus)?.description}
+                  </p>
+                )}
               </div>
 
               {/* Reassign Vehicle */}
