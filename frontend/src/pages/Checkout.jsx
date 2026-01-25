@@ -522,6 +522,17 @@ const Checkout = () => {
                         {shippingFee === 0 ? 'FREE' : `KSh ${shippingFee.toLocaleString()}`}
                       </span>
                     </div>
+                    {formData.wantsInsurance && insuranceDetails && (
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-1">
+                          <Shield className="h-4 w-4 text-blue-600" />
+                          <span className="text-blue-700 font-medium">Insurance</span>
+                        </div>
+                        <span className="font-medium text-blue-700">
+                          KSh {insuranceDetails.premium.toLocaleString()}
+                        </span>
+                      </div>
+                    )}
                     <div className="border-t pt-3">
                       <div className="flex justify-between text-lg font-bold">
                         <span>Total</span>
@@ -533,14 +544,30 @@ const Checkout = () => {
                   <Button
                     type="submit"
                     className="w-full bg-orange-600 hover:bg-orange-700 text-lg py-6 mt-6"
+                    disabled={purchasingInsurance}
                   >
-                    Place Order
+                    {purchasingInsurance ? (
+                      <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        Processing Insurance...
+                      </>
+                    ) : (
+                      'Place Order'
+                    )}
                   </Button>
                 </CardContent>
               </Card>
             </div>
           </div>
         </form>
+
+        {/* Insurance Terms Dialog */}
+        <InsuranceTermsDialog
+          open={termsDialogOpen}
+          onOpenChange={setTermsDialogOpen}
+          onAccept={handleAcceptTerms}
+          insuranceDetails={insuranceDetails}
+        />
       </div>
     </div>
   );
