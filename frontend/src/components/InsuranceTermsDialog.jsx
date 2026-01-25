@@ -40,7 +40,13 @@ const InsuranceTermsDialog = ({ open, onOpenChange, onAccept, insuranceDetails }
           <div className="space-y-6">
             {/* Policy Summary */}
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-              <h3 className="font-semibold text-blue-900 mb-3">Policy Summary</h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-blue-900">Policy Summary</h3>
+                <div className="text-right">
+                  <p className="text-xs text-blue-700">Underwritten by</p>
+                  <p className="font-bold text-blue-900">BRITAM INSURANCE</p>
+                </div>
+              </div>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <p className="text-blue-700">Coverage Amount:</p>
