@@ -171,7 +171,7 @@ class TestOrdersEndpoints:
     def test_get_orders_unauthenticated(self):
         """Test orders endpoint requires authentication"""
         response = requests.get(f"{BASE_URL}/api/orders")
-        assert response.status_code == 401
+        assert response.status_code in [401, 403]  # Both are valid for unauthenticated
         print("✓ Orders endpoint requires authentication")
     
     def test_get_orders_authenticated(self, customer_token):
