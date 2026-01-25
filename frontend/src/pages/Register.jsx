@@ -6,11 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { toast } from '../hooks/use-toast';
-import { Package } from 'lucide-react';
+import { Package, Loader2 } from 'lucide-react';
+import { authAPI } from '../services/api';
 
 const Register = () => {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { login } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -18,7 +20,7 @@ const Register = () => {
     confirmPassword: ''
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
@@ -30,22 +32,52 @@ const Register = () => {
       return;
     }
 
-    // Mock registration
-    const mockUser = {
-      id: Math.random().toString(36).substr(2, 9),
-      email: formData.email,
-      name: formData.name,
-      role: 'customer',
-      token: 'mock-jwt-token-' + Math.random().toString(36).substr(2, 9)
-    };
+    if (formData.password.length < 6) {
+      toast({
+        title: 'Password Too Short',
+        description: 'Password must be at least 6 characters',
+        variant: 'destructive'
+      });
+      return;
+    }
 
-    register(mockUser);
-    toast({
-      title: 'Registration Successful',
-      description: `Welcome to EPH, ${mockUser.name}!`
-    });
+    setIsLoading(true);
 
-    navigate('/');
+    try {
+      const response = await authAPI.register(
+        formData.email, 
+        formData.password, 
+        formData.name, 
+        'customer'
+      );
+      
+      // Create user object from API response
+      const userData = {
+        id: response.user.id,
+        email: response.user.email,
+        name: response.user.name,
+        role: response.user.role,
+        token: response.access_token,
+        businessId: response.user.business_id
+      };
+
+      login(userData);
+      
+      toast({
+        title: 'Registration Successful',
+        description: `Welcome to EPH, ${userData.name}!`
+      });
+
+      navigate('/');
+    } catch (error) {
+      toast({
+        title: 'Registration Failed',
+        description: error.message || 'Could not create account',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -71,6 +103,8 @@ const Register = () => {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
+                disabled={isLoading}
+                data-testid="register-name-input"
               />
             </div>
 
@@ -84,6 +118,8 @@ const Register = () => {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required
+                disabled={isLoading}
+                data-testid="register-email-input"
               />
             </div>
 
@@ -97,6 +133,8 @@ const Register = () => {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required
+                disabled={isLoading}
+                data-testid="register-password-input"
               />
             </div>
 
@@ -110,11 +148,25 @@ const Register = () => {
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                 required
+                disabled={isLoading}
+                data-testid="register-confirm-password-input"
               />
             </div>
 
-            <Button type="submit" className="w-full bg-orange-600 hover:bg-orange-700 py-6">
-              Create Account
+            <Button 
+              type="submit" 
+              className="w-full bg-orange-600 hover:bg-orange-700 py-6"
+              disabled={isLoading}
+              data-testid="register-submit-button"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                'Create Account'
+              )}
             </Button>
           </form>
 
