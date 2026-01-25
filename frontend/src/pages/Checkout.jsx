@@ -43,6 +43,12 @@ const Checkout = () => {
     if (!loading && cart.length === 0) {
       navigate('/cart');
     }
+    
+    // Calculate insurance details when cart changes
+    if (cart.length > 0) {
+      const details = calculateInsurancePremium(cart);
+      setInsuranceDetails(details);
+    }
   }, [user, cart, loading, navigate]);
 
   if (loading) {
