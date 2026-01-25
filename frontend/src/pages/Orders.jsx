@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { Card, CardContent } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import { Package, Truck, CheckCircle, Clock } from 'lucide-react';
+import { Package, Truck, CheckCircle, Clock, MapPin, Home, Building2, TruckIcon } from 'lucide-react';
+import { ORDER_STATUSES } from '../mock';
 
 const Orders = () => {
   const navigate = useNavigate();
