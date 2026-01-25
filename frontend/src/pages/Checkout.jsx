@@ -19,6 +19,9 @@ const Checkout = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const { cart, getCartTotal, clearCart } = useCart();
+  const [purchasingInsurance, setPurchasingInsurance] = useState(false);
+  const [termsDialogOpen, setTermsDialogOpen] = useState(false);
+  const [insuranceDetails, setInsuranceDetails] = useState(null);
   const [formData, setFormData] = useState({
     fullName: user?.name || '',
     email: user?.email || '',
@@ -29,7 +32,8 @@ const Checkout = () => {
     shippingPriority: 'overnight',
     paymentMethod: 'mpesa',
     mpesaPhone: '',
-    notes: ''
+    notes: '',
+    wantsInsurance: false
   });
 
   React.useEffect(() => {
