@@ -26,6 +26,7 @@ import AdminOrders from "./pages/AdminOrders";
 import AdminFleet from "./pages/AdminFleet";
 import AdminWarehouses from "./pages/AdminWarehouses";
 import OrderTracking from "./pages/OrderTracking";
+import WarehouseInventory from "./pages/WarehouseInventory";
 
 // Layout wrapper to conditionally show Navbar
 const AppLayout = ({ children }) => {
@@ -67,6 +68,7 @@ function App() {
                 <Route path="/admin/orders" element={<AdminOrders />} />
                 <Route path="/admin/fleet" element={<AdminFleet />} />
                 <Route path="/admin/warehouses" element={<AdminWarehouses />} />
+                <Route path="/admin/inventory" element={<WarehouseInventory />} />
               </Routes>
             </AppLayout>
           </WishlistProvider>
