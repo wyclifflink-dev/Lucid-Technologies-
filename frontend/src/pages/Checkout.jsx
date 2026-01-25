@@ -8,9 +8,12 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
+import { Switch } from '../components/ui/switch';
 import { toast } from '../hooks/use-toast';
 import { shippingPriorities, paymentMethods } from '../mock';
-import { CreditCard, Smartphone, Building } from 'lucide-react';
+import { CreditCard, Smartphone, Building, Shield, Info, Loader2 } from 'lucide-react';
+import InsuranceTermsDialog from '../components/InsuranceTermsDialog';
+import { calculateInsurancePremium, InsuranceAPI } from '../utils/insurance';
 
 const Checkout = () => {
   const navigate = useNavigate();
