@@ -124,9 +124,66 @@ async def update_vehicle(
                 detail="Vehicle number already exists"
             )
     
+    # Get admin user info for history logging
+    admin_user = await db.users.find_one({"id": current_user.user_id}, {"_id": 0})
+    admin_name = admin_user.get('name', 'Unknown Admin') if admin_user else 'Unknown Admin'
+    
+    # Track driver changes for history
+    history_records = []
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Check if driver changed
+    if vehicle_data.driver is not None and vehicle_data.driver != vehicle.get('driver'):
+        change_type = "driver_assigned" if not vehicle.get('driver') else "driver_changed"
+        history_records.append({
+            "id": str(uuid.uuid4()),
+            "vehicle_id": vehicle_id,
+            "vehicle_number": vehicle.get('vehicle_number'),
+            "change_type": change_type,
+            "previous_driver": vehicle.get('driver'),
+            "previous_driver_phone": vehicle.get('driver_phone'),
+            "new_driver": vehicle_data.driver,
+            "new_driver_phone": vehicle_data.driver_phone,
+            "changed_by": current_user.user_id,
+            "changed_by_name": admin_name,
+            "notes": None,
+            "created_at": now
+        })
+    
+    # Check if co-driver changed
+    old_co_driver = vehicle.get('co_driver')
+    new_co_driver = vehicle_data.co_driver
+    
+    if new_co_driver != old_co_driver:
+        if not old_co_driver and new_co_driver:
+            change_type = "co_driver_assigned"
+        elif old_co_driver and not new_co_driver:
+            change_type = "co_driver_removed"
+        else:
+            change_type = "co_driver_changed"
+        
+        history_records.append({
+            "id": str(uuid.uuid4()),
+            "vehicle_id": vehicle_id,
+            "vehicle_number": vehicle.get('vehicle_number'),
+            "change_type": change_type,
+            "previous_driver": old_co_driver,
+            "previous_driver_phone": vehicle.get('co_driver_phone'),
+            "new_driver": new_co_driver,
+            "new_driver_phone": vehicle_data.co_driver_phone,
+            "changed_by": current_user.user_id,
+            "changed_by_name": admin_name,
+            "notes": None,
+            "created_at": now
+        })
+    
+    # Insert history records
+    if history_records:
+        await db.driver_history.insert_many(history_records)
+    
     # Update vehicle
     update_dict = {k: v for k, v in vehicle_data.model_dump().items() if v is not None}
-    update_dict['updated_at'] = datetime.now(timezone.utc).isoformat()
+    update_dict['updated_at'] = now
     
     await db.fleet.update_one({"id": vehicle_id}, {"$set": update_dict})
     
