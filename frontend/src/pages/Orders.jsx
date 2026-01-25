@@ -37,29 +37,53 @@ const Orders = () => {
   }
 
   const getStatusIcon = (status) => {
-    switch (status) {
-      case 'pending':
-        return <Clock className="h-5 w-5 text-yellow-600" />;
-      case 'shipped':
-        return <Truck className="h-5 w-5 text-blue-600" />;
-      case 'delivered':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
-      default:
-        return <Package className="h-5 w-5 text-gray-600" />;
-    }
+    const iconMap = {
+      'pending': <Clock className="h-5 w-5 text-yellow-600" />,
+      'confirmed': <CheckCircle className="h-5 w-5 text-blue-600" />,
+      'in-transit-shipper': <Truck className="h-5 w-5 text-indigo-600" />,
+      'collected': <Package className="h-5 w-5 text-purple-600" />,
+      'in-transit-sorting': <TruckIcon className="h-5 w-5 text-violet-600" />,
+      'at-sorting-center': <Building2 className="h-5 w-5 text-pink-600" />,
+      'in-transit-delivery': <MapPin className="h-5 w-5 text-cyan-600" />,
+      'out-for-delivery': <Home className="h-5 w-5 text-teal-600" />,
+      'delivered': <CheckCircle className="h-5 w-5 text-green-600" />,
+      'failed-delivery': <Clock className="h-5 w-5 text-orange-600" />,
+      'returned': <Package className="h-5 w-5 text-red-600" />,
+      'cancelled': <Clock className="h-5 w-5 text-gray-600" />
+    };
+    return iconMap[status] || <Package className="h-5 w-5 text-gray-600" />;
   };
 
   const getStatusColor = (status) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'shipped':
-        return 'bg-blue-100 text-blue-800';
-      case 'delivered':
-        return 'bg-green-100 text-green-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
+    const statusConfig = ORDER_STATUSES.find(s => s.value === status);
+    if (!statusConfig) return 'bg-gray-100 text-gray-800';
+    
+    const colorMap = {
+      yellow: 'bg-yellow-100 text-yellow-800',
+      blue: 'bg-blue-100 text-blue-800',
+      indigo: 'bg-indigo-100 text-indigo-800',
+      purple: 'bg-purple-100 text-purple-800',
+      violet: 'bg-violet-100 text-violet-800',
+      pink: 'bg-pink-100 text-pink-800',
+      cyan: 'bg-cyan-100 text-cyan-800',
+      teal: 'bg-teal-100 text-teal-800',
+      green: 'bg-green-100 text-green-800',
+      orange: 'bg-orange-100 text-orange-800',
+      red: 'bg-red-100 text-red-800',
+      gray: 'bg-gray-100 text-gray-800'
+    };
+    
+    return colorMap[statusConfig.color] || colorMap.gray;
+  };
+
+  const getStatusLabel = (status) => {
+    const statusConfig = ORDER_STATUSES.find(s => s.value === status);
+    return statusConfig ? statusConfig.label : status;
+  };
+
+  const getStatusDescription = (status) => {
+    const statusConfig = ORDER_STATUSES.find(s => s.value === status);
+    return statusConfig ? statusConfig.description : '';
   };
 
   if (orders.length === 0) {
