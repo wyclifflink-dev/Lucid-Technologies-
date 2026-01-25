@@ -409,10 +409,13 @@ const Checkout = () => {
 
                       <div className="bg-white p-3 rounded border border-blue-200 flex items-start gap-2">
                         <Info className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                        <p className="text-xs text-blue-900">
-                          Coverage includes loss, damage, or theft during transit. Valid for 30 days from purchase. 
-                          Claims processed within 7-14 business days. Policy details will be emailed to you.
-                        </p>
+                        <div className="text-xs text-blue-900">
+                          <p className="font-semibold mb-1">Underwritten by BRITAM INSURANCE</p>
+                          <p>
+                            Coverage includes loss, damage, or theft during transit. Valid for 30 days from purchase. 
+                            Claims processed within 7-14 business days. Policy details will be emailed to you.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   )}
