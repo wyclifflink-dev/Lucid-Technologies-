@@ -280,48 +280,199 @@ async def seed_database():
     
     await db.fleet.insert_many(fleet_data)
     
-    # Create warehouses
+    # Create warehouses with Kenya locations
     warehouses_data = [
         {
             "id": "WH-001",
-            "name": "Nairobi Central Warehouse",
+            "name": "Nairobi Sorting Centre",
             "location": "Industrial Area, Nairobi",
-            "capacity": "10000 items",
-            "current_stock": 7500,
-            "total_floor_space": 15000,
-            "used_floor_space": 11250,
-            "total_rack_space": 5000,
-            "used_rack_space": 3750,
+            "location_type": "sorting_centre",
+            "capacity": "15000 items",
+            "current_stock": 8500,
+            "total_floor_space": 20000,
+            "used_floor_space": 14000,
+            "total_rack_space": 6000,
+            "used_rack_space": 4200,
             "storage_zones": {
-                "ambient": {"total": 8000, "used": 6000},
-                "refrigerated": {"total": 1500, "used": 1200},
+                "ambient": {"total": 10000, "used": 7000},
+                "refrigerated": {"total": 2000, "used": 1400},
                 "hazardous": {"total": 500, "used": 300}
             },
-            "picking_locations": 250,
-            "loading_bays": 12,
-            "active_loading_bays": 8,
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - Electronics", "rack_count": 15, "bins_per_rack": 6, "levels_per_rack": 4},
+                {"aisle_id": "B", "name": "Aisle B - Fashion", "rack_count": 12, "bins_per_rack": 8, "levels_per_rack": 3},
+                {"aisle_id": "C", "name": "Aisle C - Home & Living", "rack_count": 10, "bins_per_rack": 5, "levels_per_rack": 4},
+                {"aisle_id": "D", "name": "Aisle D - Perishables", "rack_count": 8, "bins_per_rack": 4, "levels_per_rack": 3},
+                {"aisle_id": "E", "name": "Aisle E - Bulk Storage", "rack_count": 6, "bins_per_rack": 3, "levels_per_rack": 2}
+            ],
+            "picking_locations": 350,
+            "loading_bays": 16,
+            "active_loading_bays": 12,
             "business_ids": [business_id],
             "created_at": now,
             "updated_at": now
         },
         {
             "id": "WH-002",
-            "name": "Mombasa Warehouse",
-            "location": "Changamwe, Mombasa",
-            "capacity": "5000 items",
+            "name": "KPCU Distribution Centre",
+            "location": "Haile Selassie Avenue, Nairobi",
+            "location_type": "distribution_centre",
+            "capacity": "8000 items",
+            "current_stock": 4500,
+            "total_floor_space": 10000,
+            "used_floor_space": 6500,
+            "total_rack_space": 3500,
+            "used_rack_space": 2275,
+            "storage_zones": {
+                "ambient": {"total": 6000, "used": 3900},
+                "refrigerated": {"total": 1200, "used": 780},
+                "hazardous": {"total": 300, "used": 195}
+            },
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - General", "rack_count": 10, "bins_per_rack": 5, "levels_per_rack": 3},
+                {"aisle_id": "B", "name": "Aisle B - Express", "rack_count": 8, "bins_per_rack": 6, "levels_per_rack": 3},
+                {"aisle_id": "C", "name": "Aisle C - Outbound Staging", "rack_count": 6, "bins_per_rack": 4, "levels_per_rack": 2}
+            ],
+            "picking_locations": 180,
+            "loading_bays": 10,
+            "active_loading_bays": 7,
+            "business_ids": [],
+            "created_at": now,
+            "updated_at": now
+        },
+        {
+            "id": "WH-003",
+            "name": "Afya Centre Hub",
+            "location": "Tom Mboya Street, Nairobi CBD",
+            "location_type": "distribution_centre",
+            "capacity": "3000 items",
+            "current_stock": 1800,
+            "total_floor_space": 4000,
+            "used_floor_space": 2600,
+            "total_rack_space": 1500,
+            "used_rack_space": 975,
+            "storage_zones": {
+                "ambient": {"total": 2500, "used": 1625},
+                "refrigerated": {"total": 400, "used": 260},
+                "hazardous": {"total": 100, "used": 65}
+            },
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - Pickup Orders", "rack_count": 6, "bins_per_rack": 5, "levels_per_rack": 3},
+                {"aisle_id": "B", "name": "Aisle B - Returns", "rack_count": 4, "bins_per_rack": 4, "levels_per_rack": 2}
+            ],
+            "picking_locations": 90,
+            "loading_bays": 4,
+            "active_loading_bays": 3,
+            "business_ids": [],
+            "created_at": now,
+            "updated_at": now
+        },
+        {
+            "id": "WH-004",
+            "name": "Haile Selassie Warehouse",
+            "location": "Haile Selassie Avenue, Nairobi",
+            "location_type": "warehouse",
+            "capacity": "6000 items",
             "current_stock": 3200,
             "total_floor_space": 8000,
-            "used_floor_space": 5120,
-            "total_rack_space": 2500,
-            "used_rack_space": 1600,
+            "used_floor_space": 4800,
+            "total_rack_space": 2800,
+            "used_rack_space": 1680,
             "storage_zones": {
-                "ambient": {"total": 4000, "used": 2560},
-                "refrigerated": {"total": 800, "used": 512},
-                "hazardous": {"total": 200, "used": 128}
+                "ambient": {"total": 5000, "used": 3000},
+                "refrigerated": {"total": 800, "used": 480},
+                "hazardous": {"total": 200, "used": 120}
             },
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - Inbound", "rack_count": 8, "bins_per_rack": 5, "levels_per_rack": 3},
+                {"aisle_id": "B", "name": "Aisle B - Storage", "rack_count": 10, "bins_per_rack": 6, "levels_per_rack": 4},
+                {"aisle_id": "C", "name": "Aisle C - Outbound", "rack_count": 6, "bins_per_rack": 4, "levels_per_rack": 3}
+            ],
+            "picking_locations": 144,
+            "loading_bays": 8,
+            "active_loading_bays": 5,
+            "business_ids": [],
+            "created_at": now,
+            "updated_at": now
+        },
+        {
+            "id": "WH-005",
+            "name": "Mombasa Warehouse",
+            "location": "Changamwe, Mombasa",
+            "location_type": "warehouse",
+            "capacity": "10000 items",
+            "current_stock": 5600,
+            "total_floor_space": 12000,
+            "used_floor_space": 7200,
+            "total_rack_space": 4500,
+            "used_rack_space": 2700,
+            "storage_zones": {
+                "ambient": {"total": 8000, "used": 4800},
+                "refrigerated": {"total": 1500, "used": 900},
+                "hazardous": {"total": 500, "used": 300}
+            },
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - Port Incoming", "rack_count": 12, "bins_per_rack": 6, "levels_per_rack": 4},
+                {"aisle_id": "B", "name": "Aisle B - General Storage", "rack_count": 10, "bins_per_rack": 5, "levels_per_rack": 4},
+                {"aisle_id": "C", "name": "Aisle C - Coastal Dispatch", "rack_count": 8, "bins_per_rack": 5, "levels_per_rack": 3}
+            ],
+            "picking_locations": 240,
+            "loading_bays": 12,
+            "active_loading_bays": 8,
+            "business_ids": [],
+            "created_at": now,
+            "updated_at": now
+        },
+        {
+            "id": "WH-006",
+            "name": "Kisumu Distribution Centre",
+            "location": "Kisumu CBD, Kisumu",
+            "location_type": "distribution_centre",
+            "capacity": "5000 items",
+            "current_stock": 2800,
+            "total_floor_space": 6000,
+            "used_floor_space": 3600,
+            "total_rack_space": 2200,
+            "used_rack_space": 1320,
+            "storage_zones": {
+                "ambient": {"total": 4000, "used": 2400},
+                "refrigerated": {"total": 800, "used": 480},
+                "hazardous": {"total": 200, "used": 120}
+            },
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - Western Region", "rack_count": 8, "bins_per_rack": 5, "levels_per_rack": 3},
+                {"aisle_id": "B", "name": "Aisle B - Lake Region", "rack_count": 6, "bins_per_rack": 4, "levels_per_rack": 3}
+            ],
             "picking_locations": 120,
             "loading_bays": 6,
             "active_loading_bays": 4,
+            "business_ids": [],
+            "created_at": now,
+            "updated_at": now
+        },
+        {
+            "id": "WH-007",
+            "name": "Kisii Fulfilment Centre",
+            "location": "Kisii Town, Kisii",
+            "location_type": "warehouse",
+            "capacity": "3000 items",
+            "current_stock": 1500,
+            "total_floor_space": 4000,
+            "used_floor_space": 2000,
+            "total_rack_space": 1400,
+            "used_rack_space": 700,
+            "storage_zones": {
+                "ambient": {"total": 2500, "used": 1250},
+                "refrigerated": {"total": 400, "used": 200},
+                "hazardous": {"total": 100, "used": 50}
+            },
+            "aisles": [
+                {"aisle_id": "A", "name": "Aisle A - South Nyanza", "rack_count": 6, "bins_per_rack": 4, "levels_per_rack": 3},
+                {"aisle_id": "B", "name": "Aisle B - Highlands", "rack_count": 5, "bins_per_rack": 4, "levels_per_rack": 3}
+            ],
+            "picking_locations": 72,
+            "loading_bays": 4,
+            "active_loading_bays": 2,
             "business_ids": [],
             "created_at": now,
             "updated_at": now
@@ -337,7 +488,7 @@ async def seed_database():
             "businesses": 2,
             "products": 4,
             "vehicles": 3,
-            "warehouses": 2
+            "warehouses": 7
         },
         "credentials": {
             "admin": {"email": "admin@eph.co.ke", "password": "password123"},
