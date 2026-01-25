@@ -80,7 +80,7 @@ const AdminOrders = () => {
   const handleEditOrder = (order) => {
     setEditingOrder(order);
     setNewStatus(order.status);
-    setNewVehicle(order.assignedVehicle || '');
+    setNewVehicle(order.assignedVehicle || 'unassigned');
     setDialogOpen(true);
   };
 
@@ -97,7 +97,8 @@ const AdminOrders = () => {
         }
 
         // Update vehicle if changed
-        if (newVehicle !== o.assignedVehicle) {
+        const actualNewVehicle = newVehicle === 'unassigned' ? null : newVehicle;
+        if (actualNewVehicle !== o.assignedVehicle) {
           // Free up old vehicle if it exists
           if (o.assignedVehicle) {
             const updatedFleet = fleet.map(v =>
@@ -107,10 +108,10 @@ const AdminOrders = () => {
           }
 
           // Assign new vehicle
-          if (newVehicle) {
-            updatedOrder.assignedVehicle = newVehicle;
+          if (actualNewVehicle) {
+            updatedOrder.assignedVehicle = actualNewVehicle;
             const updatedFleet = fleet.map(v =>
-              v.id === newVehicle ? { ...v, status: 'in-transit', currentOrder: o.id } : v
+              v.id === actualNewVehicle ? { ...v, status: 'in-transit', currentOrder: o.id } : v
             );
             setFleet(updatedFleet);
           } else {
