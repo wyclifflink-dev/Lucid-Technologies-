@@ -341,6 +341,95 @@ const Checkout = () => {
                 </CardContent>
               </Card>
 
+              {/* Insurance Option */}
+              <Card className="border-2 border-blue-200">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Shield className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-bold text-gray-900">Protect Your Order</h2>
+                        <p className="text-sm text-gray-600">Optional insurance coverage</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={formData.wantsInsurance}
+                      onCheckedChange={handleInsuranceToggle}
+                    />
+                  </div>
+
+                  {formData.wantsInsurance && insuranceDetails && (
+                    <div className="space-y-4 mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs text-blue-700 font-medium">Coverage Amount</p>
+                          <p className="text-lg font-bold text-blue-900">
+                            KSh {insuranceDetails.totalCoverage.toLocaleString()}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-blue-700 font-medium">Compensation (90%)</p>
+                          <p className="text-lg font-bold text-blue-900">
+                            KSh {insuranceDetails.compensation.toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+
+                      {insuranceDetails.breakdown && (
+                        <div className="space-y-2 pt-3 border-t border-blue-300">
+                          <p className="text-xs font-semibold text-blue-800">Premium Breakdown:</p>
+                          {insuranceDetails.breakdown.perishable.value > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-blue-700">Perishable/Fragile (3%):</span>
+                              <span className="font-medium text-blue-900">
+                                KSh {insuranceDetails.breakdown.perishable.premium.toLocaleString()}
+                              </span>
+                            </div>
+                          )}
+                          {insuranceDetails.breakdown.fragile.value > 0 && insuranceDetails.breakdown.fragile.value !== insuranceDetails.breakdown.perishable.value && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-blue-700">Fragile Items (3%):</span>
+                              <span className="font-medium text-blue-900">
+                                KSh {insuranceDetails.breakdown.fragile.premium.toLocaleString()}
+                              </span>
+                            </div>
+                          )}
+                          {insuranceDetails.breakdown.ordinary.value > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-blue-700">Ordinary Items (1.5%):</span>
+                              <span className="font-medium text-blue-900">
+                                KSh {insuranceDetails.breakdown.ordinary.premium.toLocaleString()}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="bg-white p-3 rounded border border-blue-200 flex items-start gap-2">
+                        <Info className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                        <p className="text-xs text-blue-900">
+                          Coverage includes loss, damage, or theft during transit. Valid for 30 days from purchase. 
+                          Claims processed within 7-14 business days. Policy details will be emailed to you.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {!formData.wantsInsurance && insuranceDetails && (
+                    <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                      <p className="text-sm text-gray-700">
+                        <strong>Add insurance for just KSh {insuranceDetails.premium.toLocaleString()}</strong>
+                      </p>
+                      <p className="text-xs text-gray-600 mt-1">
+                        Get up to KSh {insuranceDetails.compensation.toLocaleString()} compensation if anything goes wrong during delivery
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Payment Method */}
               <Card>
                 <CardContent className="p-6">
