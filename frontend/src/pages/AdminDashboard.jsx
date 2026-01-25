@@ -42,7 +42,7 @@ import { mockBusinesses, mockOrders, mockFleetVehicles, mockWarehouses } from '.
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [businesses, setBusinesses] = useState(mockBusinesses);
   const [orders, setOrders] = useState(mockOrders);
   const [fleet, setFleet] = useState(mockFleetVehicles);
