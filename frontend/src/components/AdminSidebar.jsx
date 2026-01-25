@@ -11,7 +11,8 @@ import {
   ShoppingCart,
   LogOut,
   Menu,
-  X
+  X,
+  Boxes
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -32,6 +33,7 @@ const AdminSidebar = () => {
     { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
     { path: '/admin/fleet', icon: Truck, label: 'Fleet Management' },
     { path: '/admin/warehouses', icon: Warehouse, label: 'Warehouses' },
+    { path: '/admin/inventory', icon: Boxes, label: 'Inventory' },
   ];
 
   const isActive = (path) => location.pathname === path;
