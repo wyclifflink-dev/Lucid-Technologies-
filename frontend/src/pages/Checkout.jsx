@@ -351,7 +351,7 @@ const Checkout = () => {
                       </div>
                       <div>
                         <h2 className="text-xl font-bold text-gray-900">Protect Your Order</h2>
-                        <p className="text-sm text-gray-600">Optional insurance coverage</p>
+                        <p className="text-sm text-gray-600">Optional insurance coverage by <span className="font-semibold text-blue-700">BRITAM INSURANCE</span></p>
                       </div>
                     </div>
                     <Switch
