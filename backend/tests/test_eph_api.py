@@ -384,13 +384,13 @@ class TestOrderUpdateWorkflow:
         order = create_response.json()
         order_id = order["id"]
         
-        # Admin updates status
-        update_data = {"status": "processing"}
+        # Admin updates status (using valid status from ORDER_STATUS_VALUES)
+        update_data = {"status": "confirmed"}
         update_response = requests.put(f"{BASE_URL}/api/orders/{order_id}", json=update_data, headers=headers_admin)
         assert update_response.status_code == 200
         updated_order = update_response.json()
-        assert updated_order["status"] == "processing"
-        print(f"✓ Admin updated order status to 'processing'")
+        assert updated_order["status"] == "confirmed"
+        print(f"✓ Admin updated order status to 'confirmed'")
     
     def test_admin_assign_vehicle_to_order(self, admin_token, customer_token):
         """Test admin can assign vehicle to order"""
