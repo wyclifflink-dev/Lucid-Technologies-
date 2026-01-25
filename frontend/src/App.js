@@ -25,6 +25,7 @@ import AdminBusinesses from "./pages/AdminBusinesses";
 import AdminOrders from "./pages/AdminOrders";
 import AdminFleet from "./pages/AdminFleet";
 import AdminWarehouses from "./pages/AdminWarehouses";
+import OrderTracking from "./pages/OrderTracking";
 
 // Layout wrapper to conditionally show Navbar
 const AppLayout = ({ children }) => {
@@ -54,6 +55,7 @@ function App() {
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/orders" element={<Orders />} />
+                <Route path="/track" element={<OrderTracking />} />
                 <Route path="/wishlist" element={<Wishlist />} />
                 <Route path="/returns" element={<Returns />} />
                 <Route path="/login" element={<Login />} />
