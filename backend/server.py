@@ -25,7 +25,7 @@ app = FastAPI(
 api_router = APIRouter(prefix="/api")
 
 # Import and configure routes
-from routes import auth, products, orders, businesses, fleet, warehouses
+from routes import auth, products, orders, businesses, fleet, warehouses, driver_history
 
 # Set database reference for all route modules
 auth.set_database(db)
@@ -34,6 +34,7 @@ orders.set_database(db)
 businesses.set_database(db)
 fleet.set_database(db)
 warehouses.set_database(db)
+driver_history.set_database(db)
 
 # Include route routers
 api_router.include_router(auth.router)
@@ -42,6 +43,7 @@ api_router.include_router(orders.router)
 api_router.include_router(businesses.router)
 api_router.include_router(fleet.router)
 api_router.include_router(warehouses.router)
+api_router.include_router(driver_history.router)
 
 
 @api_router.get("/")
