@@ -78,7 +78,25 @@ const Checkout = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleInsuranceToggle = (checked) => {
+    if (checked) {
+      // Show terms dialog when enabling insurance
+      setTermsDialogOpen(true);
+    } else {
+      setFormData({ ...formData, wantsInsurance: false });
+    }
+  };
+
+  const handleAcceptTerms = () => {
+    setFormData({ ...formData, wantsInsurance: true });
+    setTermsDialogOpen(false);
+    toast({
+      title: 'Insurance Added',
+      description: 'Protection has been added to your order'
+    });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     // Validation
@@ -100,38 +118,101 @@ const Checkout = () => {
       return;
     }
 
-    // Mock order creation
-    const orderId = 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
-    
-    // Store order in localStorage (mock)
-    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-    const newOrder = {
-      id: orderId,
-      items: cart,
-      subtotal: getCartTotal(),
-      shippingFee: calculateShippingFee(),
-      total: getCartTotal() + calculateShippingFee(),
-      shippingAddress: `${formData.address}, ${formData.city}`,
-      shippingPriority: formData.shippingPriority,
-      paymentMethod: formData.paymentMethod,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      customerInfo: {
-        name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone
-      }
-    };
-    orders.push(newOrder);
-    localStorage.setItem('orders', JSON.stringify(orders));
+    // Show loading state if insurance is selected
+    if (formData.wantsInsurance) {
+      setPurchasingInsurance(true);
+    }
 
-    clearCart();
-    toast({
-      title: 'Order Placed Successfully!',
-      description: `Your order ${orderId} has been placed`
-    });
-    
-    navigate('/orders');
+    try {
+      // Mock order creation
+      const orderId = 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+      
+      // Purchase insurance if selected
+      let insurancePolicy = null;
+      if (formData.wantsInsurance && insuranceDetails) {
+        const policyData = {
+          orderReference: orderId,
+          customerEmail: formData.email,
+          customerName: formData.fullName,
+          customerPhone: formData.phone,
+          declaredValue: insuranceDetails.totalCoverage,
+          premium: insuranceDetails.premium,
+          compensationAmount: insuranceDetails.compensation,
+          items: cart.map(item => ({
+            name: item.name,
+            quantity: item.quantity,
+            value: item.price * item.quantity,
+            category: item.category
+          }))
+        };
+
+        const insuranceResponse = await InsuranceAPI.purchasePolicy(policyData);
+        
+        if (insuranceResponse.success) {
+          insurancePolicy = insuranceResponse.policy;
+          
+          // Send email notification
+          await InsuranceAPI.sendPolicyEmail(formData.email, insurancePolicy);
+          
+          toast({
+            title: 'Insurance Policy Issued',
+            description: `Policy ${insurancePolicy.policyNumber} has been sent to your email`
+          });
+        }
+      }
+      
+      // Store order in localStorage (mock)
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const insuranceCost = formData.wantsInsurance ? insuranceDetails.premium : 0;
+      
+      const newOrder = {
+        id: orderId,
+        items: cart,
+        subtotal: getCartTotal(),
+        shippingFee: calculateShippingFee(),
+        insuranceFee: insuranceCost,
+        total: getCartTotal() + calculateShippingFee() + insuranceCost,
+        shippingAddress: `${formData.address}, ${formData.city}`,
+        shippingPriority: formData.shippingPriority,
+        paymentMethod: formData.paymentMethod,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        customerInfo: {
+          name: formData.fullName,
+          email: formData.email,
+          phone: formData.phone
+        },
+        insurance: insurancePolicy ? {
+          policyNumber: insurancePolicy.policyNumber,
+          premium: insuranceDetails.premium,
+          coverage: insuranceDetails.totalCoverage,
+          compensation: insuranceDetails.compensation
+        } : null
+      };
+      orders.push(newOrder);
+      localStorage.setItem('orders', JSON.stringify(orders));
+
+      clearCart();
+      
+      const successMessage = formData.wantsInsurance 
+        ? `Order ${orderId} placed with insurance coverage! Policy details sent to ${formData.email}`
+        : `Order ${orderId} has been placed`;
+      
+      toast({
+        title: 'Order Placed Successfully!',
+        description: successMessage
+      });
+      
+      navigate('/orders');
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to process order. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setPurchasingInsurance(false);
+    }
   };
 
   const subtotal = getCartTotal();
