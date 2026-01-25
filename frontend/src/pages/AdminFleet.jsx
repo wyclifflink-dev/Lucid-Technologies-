@@ -30,8 +30,11 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { toast } from '../hooks/use-toast';
-import { fleetAPI } from '../services/api';
-import { Plus, Edit, Trash2, RefreshCw, Loader2, User, Phone, Truck } from 'lucide-react';
+import { fleetAPI, driverHistoryAPI } from '../services/api';
+import { 
+  Plus, Edit, Trash2, RefreshCw, Loader2, User, Phone, Truck, 
+  History, Clock, ArrowRight, UserCheck, UserMinus, UserPlus 
+} from 'lucide-react';
 
 const AdminFleet = () => {
   const navigate = useNavigate();
@@ -44,7 +47,15 @@ const AdminFleet = () => {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
+  const [recentHistoryDialogOpen, setRecentHistoryDialogOpen] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  
+  // History state
+  const [vehicleHistory, setVehicleHistory] = useState([]);
+  const [recentHistory, setRecentHistory] = useState([]);
+  const [historyStats, setHistoryStats] = useState(null);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   
   // Form state
   const [formData, setFormData] = useState({
@@ -68,6 +79,7 @@ const AdminFleet = () => {
   useEffect(() => {
     if (user && user.role === 'admin') {
       fetchFleet();
+      fetchHistoryStats();
     }
   }, [user]);
 
@@ -84,6 +96,47 @@ const AdminFleet = () => {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchHistoryStats = async () => {
+    try {
+      const stats = await driverHistoryAPI.getStats();
+      setHistoryStats(stats);
+    } catch (error) {
+      console.error('Failed to load history stats:', error);
+    }
+  };
+
+  const fetchVehicleHistory = async (vehicleId) => {
+    setIsLoadingHistory(true);
+    try {
+      const history = await driverHistoryAPI.getVehicleHistory(vehicleId);
+      setVehicleHistory(history);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to load history: ' + error.message,
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
+
+  const fetchRecentHistory = async () => {
+    setIsLoadingHistory(true);
+    try {
+      const history = await driverHistoryAPI.getRecent(30);
+      setRecentHistory(history);
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to load recent history: ' + error.message,
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoadingHistory(false);
     }
   };
 
@@ -159,6 +212,17 @@ const AdminFleet = () => {
     setEditDialogOpen(true);
   };
 
+  const handleHistoryClick = (vehicle) => {
+    setSelectedVehicle(vehicle);
+    fetchVehicleHistory(vehicle.id);
+    setHistoryDialogOpen(true);
+  };
+
+  const handleRecentHistoryClick = () => {
+    fetchRecentHistory();
+    setRecentHistoryDialogOpen(true);
+  };
+
   const handleUpdateVehicle = async () => {
     if (!formData.driver) {
       toast({
@@ -192,6 +256,7 @@ const AdminFleet = () => {
       setSelectedVehicle(null);
       resetForm();
       fetchFleet();
+      fetchHistoryStats();
     } catch (error) {
       toast({
         title: 'Error',
@@ -242,6 +307,29 @@ const AdminFleet = () => {
     return statusStyles[status] || 'bg-gray-100 text-gray-800 border-gray-300';
   };
 
+  const getChangeTypeInfo = (changeType) => {
+    const types = {
+      'driver_assigned': { label: 'Driver Assigned', icon: UserPlus, color: 'text-green-600 bg-green-100' },
+      'driver_changed': { label: 'Driver Changed', icon: UserCheck, color: 'text-blue-600 bg-blue-100' },
+      'co_driver_assigned': { label: 'Co-Driver Assigned', icon: UserPlus, color: 'text-green-600 bg-green-100' },
+      'co_driver_changed': { label: 'Co-Driver Changed', icon: UserCheck, color: 'text-blue-600 bg-blue-100' },
+      'co_driver_removed': { label: 'Co-Driver Removed', icon: UserMinus, color: 'text-red-600 bg-red-100' }
+    };
+    return types[changeType] || { label: changeType, icon: History, color: 'text-gray-600 bg-gray-100' };
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-KE', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
   if (loading || isLoading) {
     return (
       <AdminLayout>
@@ -265,6 +353,14 @@ const AdminFleet = () => {
           </div>
           
           <div className="flex gap-3">
+            <Button 
+              variant="outline" 
+              onClick={handleRecentHistoryClick}
+              className="gap-2"
+            >
+              <History className="h-4 w-4" />
+              Driver History
+            </Button>
             <Button variant="outline" onClick={fetchFleet} className="gap-2">
               <RefreshCw className="h-4 w-4" />
               Refresh
@@ -280,7 +376,7 @@ const AdminFleet = () => {
         </div>
 
         {/* Fleet Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
@@ -334,6 +430,19 @@ const AdminFleet = () => {
                 <div className="h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center">
                   <div className="h-3 w-3 rounded-full bg-yellow-600" />
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-500">Driver Changes</p>
+                  <p className="text-2xl font-bold text-purple-600">
+                    {historyStats?.total_changes || 0}
+                  </p>
+                </div>
+                <History className="h-8 w-8 text-purple-400" />
               </div>
             </CardContent>
           </Card>
@@ -408,6 +517,15 @@ const AdminFleet = () => {
                       <TableCell className="max-w-[150px] truncate">{vehicle.location}</TableCell>
                       <TableCell>
                         <div className="flex gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => handleHistoryClick(vehicle)}
+                            className="gap-1"
+                            title="View driver history"
+                          >
+                            <History className="h-3 w-3" />
+                          </Button>
                           <Button 
                             size="sm" 
                             variant="outline"
@@ -716,6 +834,149 @@ const AdminFleet = () => {
                 )}
               </Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Vehicle History Dialog */}
+        <Dialog open={historyDialogOpen} onOpenChange={setHistoryDialogOpen}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <History className="h-5 w-5" />
+                Driver History - {selectedVehicle?.vehicle_number}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              {isLoadingHistory ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                </div>
+              ) : vehicleHistory.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <History className="h-12 w-12 mx-auto text-gray-300 mb-3" />
+                  <p>No driver changes recorded for this vehicle yet.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {vehicleHistory.map((record, index) => {
+                    const typeInfo = getChangeTypeInfo(record.change_type);
+                    const Icon = typeInfo.icon;
+                    
+                    return (
+                      <div 
+                        key={record.id} 
+                        className="border rounded-lg p-4 relative"
+                      >
+                        {index < vehicleHistory.length - 1 && (
+                          <div className="absolute left-8 top-16 w-0.5 h-8 bg-gray-200" />
+                        )}
+                        <div className="flex items-start gap-4">
+                          <div className={`p-2 rounded-full ${typeInfo.color}`}>
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                              <Badge variant="outline" className={typeInfo.color}>
+                                {typeInfo.label}
+                              </Badge>
+                              <span className="text-sm text-gray-500 flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                {formatDate(record.created_at)}
+                              </span>
+                            </div>
+                            <div className="mt-2 flex items-center gap-2 text-sm">
+                              <span className="text-gray-600">
+                                {record.previous_driver || 'None'}
+                              </span>
+                              <ArrowRight className="h-4 w-4 text-gray-400" />
+                              <span className="font-medium text-gray-900">
+                                {record.new_driver || 'None'}
+                              </span>
+                            </div>
+                            {record.new_driver_phone && (
+                              <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                <Phone className="h-3 w-3" />
+                                {record.new_driver_phone}
+                              </p>
+                            )}
+                            <p className="text-xs text-gray-400 mt-2">
+                              Changed by: {record.changed_by_name}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Recent History Dialog */}
+        <Dialog open={recentHistoryDialogOpen} onOpenChange={setRecentHistoryDialogOpen}>
+          <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <History className="h-5 w-5" />
+                Recent Driver Assignment Changes
+              </DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              {isLoadingHistory ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                </div>
+              ) : recentHistory.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <History className="h-12 w-12 mx-auto text-gray-300 mb-3" />
+                  <p>No driver changes have been recorded yet.</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Date/Time</TableHead>
+                      <TableHead>Vehicle</TableHead>
+                      <TableHead>Change Type</TableHead>
+                      <TableHead>Previous</TableHead>
+                      <TableHead>New</TableHead>
+                      <TableHead>Changed By</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentHistory.map((record) => {
+                      const typeInfo = getChangeTypeInfo(record.change_type);
+                      
+                      return (
+                        <TableRow key={record.id}>
+                          <TableCell className="text-sm">
+                            {formatDate(record.created_at)}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            {record.vehicle_number}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className={`text-xs ${typeInfo.color}`}>
+                              {typeInfo.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm text-gray-600">
+                            {record.previous_driver || '-'}
+                          </TableCell>
+                          <TableCell className="text-sm font-medium">
+                            {record.new_driver || '-'}
+                          </TableCell>
+                          <TableCell className="text-sm text-gray-500">
+                            {record.changed_by_name}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
 
