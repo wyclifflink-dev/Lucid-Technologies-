@@ -10,15 +10,26 @@ import { Heart, ShoppingCart, Trash2 } from 'lucide-react';
 
 const Wishlist = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { wishlist, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
 
   React.useEffect(() => {
-    if (!user || user.role !== 'customer') {
+    if (!loading && (!user || user.role !== 'customer')) {
       navigate('/login');
     }
-  }, [user, navigate]);
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleAddToCart = (product) => {
     addToCart(product, 1);
