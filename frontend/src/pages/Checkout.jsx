@@ -14,7 +14,7 @@ import { CreditCard, Smartphone, Building } from 'lucide-react';
 
 const Checkout = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { cart, getCartTotal, clearCart } = useCart();
   const [formData, setFormData] = useState({
     fullName: user?.name || '',
@@ -30,13 +30,24 @@ const Checkout = () => {
   });
 
   React.useEffect(() => {
-    if (!user || user.role !== 'customer') {
+    if (!loading && (!user || user.role !== 'customer')) {
       navigate('/login');
     }
-    if (cart.length === 0) {
+    if (!loading && cart.length === 0) {
       navigate('/cart');
     }
-  }, [user, cart, navigate]);
+  }, [user, cart, loading, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const calculateShippingFee = () => {
     const priority = shippingPriorities.find(p => p.value === formData.shippingPriority);
