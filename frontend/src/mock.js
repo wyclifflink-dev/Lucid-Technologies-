@@ -179,10 +179,27 @@ export const mockOrders = [
     shippingAddress: 'Mombasa, Kenya',
     shippingPriority: '2-days',
     paymentMethod: 'card',
-    status: 'shipped',
+    status: 'in-transit-delivery',
     createdAt: '2024-03-14T14:20:00Z',
-    trackingNumber: 'EPH-TRK-12345'
+    trackingNumber: 'EPH-TRK-12345',
+    assignedVehicle: 'VEH-002'
   }
+];
+
+// Order status options with descriptions
+export const ORDER_STATUSES = [
+  { value: 'pending', label: 'Pending', description: 'Order placed, awaiting processing', color: 'yellow' },
+  { value: 'confirmed', label: 'Confirmed', description: 'Order confirmed and being prepared', color: 'blue' },
+  { value: 'in-transit-shipper', label: 'In Transit to Shipper', description: 'Vehicle en route to pickup location', color: 'indigo' },
+  { value: 'collected', label: 'Collected from Shipper', description: 'Package collected from business', color: 'purple' },
+  { value: 'in-transit-sorting', label: 'In Transit to Sorting Center', description: 'Package moving to sorting facility', color: 'violet' },
+  { value: 'at-sorting-center', label: 'At Sorting Center', description: 'Package at sorting facility', color: 'pink' },
+  { value: 'in-transit-delivery', label: 'In Transit to Delivery', description: 'Out for delivery to customer', color: 'cyan' },
+  { value: 'out-for-delivery', label: 'Out for Delivery', description: 'Final delivery in progress', color: 'teal' },
+  { value: 'delivered', label: 'Delivered', description: 'Successfully delivered to customer', color: 'green' },
+  { value: 'failed-delivery', label: 'Failed Delivery', description: 'Delivery attempt unsuccessful', color: 'orange' },
+  { value: 'returned', label: 'Returned', description: 'Package returned to sender', color: 'red' },
+  { value: 'cancelled', label: 'Cancelled', description: 'Order cancelled', color: 'gray' }
 ];
 
 export const mockFleetVehicles = [
