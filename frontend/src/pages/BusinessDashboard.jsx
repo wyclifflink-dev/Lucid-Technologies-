@@ -28,7 +28,7 @@ import { mockCategories, mockIndustries } from '../mock';
 
 const BusinessDashboard = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -42,19 +42,32 @@ const BusinessDashboard = () => {
   });
 
   useEffect(() => {
-    if (!user || user.role !== 'business') {
+    if (!loading && (!user || user.role !== 'business')) {
       navigate('/login');
       return;
     }
 
-    // Load business products from localStorage
-    const storedProducts = JSON.parse(localStorage.getItem('businessProducts') || '[]');
-    setProducts(storedProducts);
+    if (user) {
+      // Load business products from localStorage
+      const storedProducts = JSON.parse(localStorage.getItem('businessProducts') || '[]');
+      setProducts(storedProducts);
 
-    // Load orders for this business
-    const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
-    setOrders(allOrders);
-  }, [user, navigate]);
+      // Load orders for this business
+      const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+      setOrders(allOrders);
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleAddProduct = () => {
     if (!newProduct.name || !newProduct.price || !newProduct.category) {
